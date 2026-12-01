@@ -2040,3 +2040,80 @@ body.av-noscroll { overflow: hidden; }
 .av-ribbon-v, .av-ribbon-h { display: none; }
 @media (prefers-reduced-motion: reduce) { .av-sway { animation: none; } }
 .resa-account-box [hidden] { display: none !important; }
+
+/* ── Navigation (nav.js) : onglets en bas sur téléphone, menu à gauche sur ordinateur ── */
+:root { --nav-h: calc(62px + env(safe-area-inset-bottom, 0px)); --nav-w: 240px; }
+.nav-portail { position: fixed; z-index: 150; }
+.nav-portail[hidden] { display: none; }
+.nav-item {
+  position: relative; display: flex; align-items: center; border: 0; background: none;
+  font: inherit; cursor: pointer; text-align: left;
+}
+.nav-ic { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-badge {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--notif); color: var(--notif-text);
+  font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+@media (max-width: 899px) {
+  .nav-portail {
+    left: 0; right: 0; bottom: 0; height: var(--nav-h);
+    background: var(--white); border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 16px rgba(30,24,71,0.08);
+    padding: 6px 4px env(safe-area-inset-bottom, 0px);
+  }
+  .nav-logo, .nav-group, .nav-item:not(.nav-m), .nav-label-d { display: none; }
+  .nav-list { display: flex; height: 100%; }
+  .nav-item { order: var(--o, 5); flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; color: var(--text-soft); font-size: 11px; padding: 0 2px; }
+  .nav-item.on { color: var(--navy); font-weight: 700; }
+  .nav-item.on .nav-ic { stroke-width: 2.4; }
+  .nav-item.on::before { content: ""; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--yellow); }
+  .nav-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-badge { position: absolute; top: 2px; left: calc(50% + 4px); }
+  body.nav-on { padding-bottom: var(--nav-h); }
+  /* Ce qui était posé en bas de l'écran passe au-dessus de la barre d'onglets */
+  body.nav-on .install-bar { bottom: calc(var(--nav-h) + 12px); }
+  body.nav-on .rc-toast { bottom: calc(var(--nav-h) + 12px); }
+  body.nav-on #step-resa-salle:not([hidden]) { bottom: var(--nav-h); }
+}
+
+@media (min-width: 900px) {
+  .nav-portail {
+    top: 0; bottom: 0; left: 0; width: var(--nav-w); overflow-y: auto;
+    background: var(--navy); color: #fff; padding: 20px 12px 24px;
+  }
+  .nav-logo img { height: 40px; filter: brightness(10); display: block; margin: 0 10px 18px; }
+  .nav-list { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item:not(.nav-d), .nav-label-m { display: none; }
+  .nav-item { gap: 12px; width: 100%; padding: 10px 12px; border-radius: 10px; color: rgba(255,255,255,0.82); font-size: 14px; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.on { background: rgba(255,255,255,0.14); color: #fff; font-weight: 700; }
+  .nav-item.on .nav-ic { color: var(--yellow); }
+  .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-group { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.45); margin: 16px 12px 4px; }
+  body.nav-on { padding-left: var(--nav-w); }
+  body.nav-on > header { display: none; }
+  body.nav-on #logout-btn { display: none; } /* « Déconnexion » est dans le menu */
+}
+
+/* ── Gestion > Cases de l'accueil (cases-ville.js) ── */
+.cases-state { font-size: 13px; color: var(--text-soft); margin: 10px 0; }
+.cases-scroll { overflow-x: auto; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.cases-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--text-dark); }
+.cases-table th { font-size: 11.5px; font-weight: 600; color: var(--text-soft); background: #f8fafc; padding: 9px 6px; text-align: center; }
+.cases-table td { padding: 9px 6px; border-top: 1px solid var(--border); text-align: center; }
+.cases-table th:first-child, .cases-table td:first-child { text-align: left; padding-left: 12px; min-width: 150px; }
+.cases-table td small { display: block; color: var(--text-soft); font-size: 11px; font-weight: 400; }
+.cases-always td { color: var(--text-pale); }
+.cases-toggle { position: relative; display: inline-block; width: 38px; height: 22px; cursor: pointer; }
+.cases-toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cases-toggle span { position: absolute; inset: 0; border-radius: 11px; background: #cbd5e1; transition: background 0.15s; pointer-events: none; }
+.cases-toggle span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+.cases-toggle input:checked + span { background: #16a34a; }
+.cases-toggle input:checked + span::after { left: 18px; }
+.cases-toggle input:disabled + span { opacity: 0.45; }
+.cases-toggle input:focus-visible + span { outline: 2px solid var(--navy); outline-offset: 2px; }
+.cases-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.cases-actions .direct-btn { margin: 0; width: auto; background: var(--navy); color: #fff; font-weight: 700; }
+.cases-reset { padding: 10px 16px; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-md); font: inherit; font-size: 13px; color: var(--navy); cursor: pointer; }
+.cases-msg { font-size: 13px; color: var(--text-soft); margin-top: 10px; min-height: 1em; }
