@@ -346,6 +346,24 @@ service cloud.firestore {
       allow delete: if canManageCitySites(city);
     }
 
+    // ── Cases de l'accueil par ville (cases-ville.js) ─────────
+    // cityTiles/{ville} = { city, coworking: [ids], salle: [ids], hiptown: [ids], updatedAt }.
+    // Les cases que voient les comptes de la ville, par type de compte. Lisible par tous
+    // (simples identifiants de cases) ; modifiable par l'admin général et l'admin de la ville.
+    function isValidCityTiles(city, data) {
+      return data.keys().hasOnly(['city', 'coworking', 'salle', 'hiptown', 'updatedAt'])
+        && data.city == city
+        && data.coworking is list && data.coworking.size() <= 40
+        && data.salle is list && data.salle.size() <= 40
+        && data.hiptown is list && data.hiptown.size() <= 40;
+    }
+
+    match /cityTiles/{city} {
+      allow read: if true;
+      allow create, update: if canManageCitySites(city) && isValidCityTiles(city, request.resource.data);
+      allow delete: if canManageCitySites(city);
+    }
+
     // ── Contacts par ville et par site (contacts.js) ─────────
     // contacts/{id} = { city, sites: [ids] (vide = toute la ville), name, firstName, lastName, company,
     //                   category, subject, role, priority, phone, email, note, createdAt, updatedAt } (ancien : site).

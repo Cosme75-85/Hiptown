@@ -109,6 +109,12 @@
   // Titre d'une tuile, pour la page Gestion > Statistiques (statistiques.js)
   window.tileTitle = function (id) { return TILE_DEFS[id] ? TILE_DEFS[id].title : ""; };
 
+  // Liste des cases et cases par défaut, pour Gestion > Cases de l'accueil (cases-ville.js)
+  window.tileCatalog = function () {
+    return Object.keys(TILE_DEFS).map(function (id) { return { id: id, title: TILE_DEFS[id].title, desc: TILE_DEFS[id].desc }; });
+  };
+  window.defaultTiles = function (space) { return (SPACE_TILES[space] || []).slice(); };
+
   // ── Données des sites ─────────────────────────────────
   const SITES = {
     nabo02: { name: "NABO02 — Place de la Bourse CCI Tetris", tools: [
@@ -375,7 +381,12 @@
 
   function buildTiles(space, clientId) {
     tilesGrid.innerHTML = "";
-    const baseIds = SPACE_TILES[space] || [];
+    // Cases choisies par l'admin de la ville (Gestion > Cases de l'accueil, cases-ville.js) ;
+    // sans réglage pour la ville, les cases par défaut ci-dessus
+    const cityIds = window.cityTilesFor ? window.cityTilesFor(currentCity, space) : null;
+    const baseIds = (cityIds || SPACE_TILES[space] || []).filter(function (id) { return TILE_DEFS[id]; });
+    // La case Gestion reste toujours affichée pour l'équipe
+    if (space === "hiptown" && !baseIds.includes("gestion")) baseIds.push("gestion");
 
     // Personnalisation par utilisateur (définie dans sa fiche Firestore)
     const extra  = currentExtraTiles  || [];
@@ -680,6 +691,8 @@
 
   // ── Pont vers app-auth.js ──────────────────────────────
   window.hideAll = hideAll;
+  // Reconstruit les cases de l'accueil (réglage de la ville arrivé ou modifié, cases-ville.js)
+  window.rebuildTiles = function () { if (currentSpace && currentClientId) buildTiles(currentSpace, currentClientId); };
   window.openTileAction = openTileAction;
   window.renderIdentity = renderIdentity;
   window.showDashboardFromAuth = function (client, space) {
