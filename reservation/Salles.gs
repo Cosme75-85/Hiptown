@@ -132,6 +132,7 @@ function getRoomsAdmin(idToken) {
   const today = toDateString(startOfToday());
   const rooms = getAllSpaces().map(s => Object.assign({}, s, {
     closures: (s.closures || []).filter(c => c.end >= today),
+    city: cityOf(s),
     hasOwnThanks: !!THANKS.bySpace[s.id]
   }));
   const categories = [];
@@ -257,6 +258,12 @@ function cleanRoom(raw) {
     coworking: raw.coworking === true,
     closures: []
   };
+  // Ville de la salle (équipe prévenue, services proposés, graphique d'occupation de la ville).
+  // Absente : la ville déjà enregistrée est gardée (Bordeaux par défaut, voir cityOf).
+  if (raw.city !== undefined && raw.city !== null && raw.city !== '') {
+    if (!/^[a-z0-9-]{1,40}$/.test(String(raw.city))) return { error: 'Ville invalide.' };
+    room.city = String(raw.city);
+  }
   if (!room.name) return { error: 'Merci de donner un nom à la salle.' };
   if (room.photoUrl && !/^https:\/\/[^\s"'<>]+$/.test(room.photoUrl)) {
     return { error: 'Adresse de la photo invalide (elle doit commencer par https://).' };

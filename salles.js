@@ -85,6 +85,7 @@ function roomCard(r) {
     r.fullDayPrice && `${r.fullDayPrice} € la journée`
   ].filter(Boolean).join(" · ");
   const details = [
+    escapeHtml(PORTAIL.cities?.[r.city]?.name || r.city || ""),
     escapeHtml(r.category || ""),
     r.maxPeople ? `jusqu'à ${r.maxPeople} personnes` : "",
     escapeHtml(prices),
@@ -135,6 +136,11 @@ function openForm(room) {
   $("room-form-title").textContent = room ? `Modifier ${room.name}` : "Nouvelle salle";
   setValue("room-name", room?.name);
   setValue("room-category", room ? room.category : "Salles de réunion");
+  const cityIds = Object.keys(PORTAIL.cities || {});
+  const roomCity = room?.city || PORTAIL.defaultSite;
+  if (roomCity && !cityIds.includes(roomCity)) cityIds.push(roomCity);
+  $("room-city").innerHTML = cityIds.map(id =>
+    `<option value="${escapeHtml(id)}"${id === roomCity ? " selected" : ""}>${escapeHtml(PORTAIL.cities?.[id]?.name || id)}</option>`).join("");
   setValue("room-calendar", room?.calendarId);
   $("room-calendar").readOnly = !!room;
   $("room-calendar-help").hidden = !!room;
@@ -194,6 +200,7 @@ function readForm() {
     id: editingId || undefined,
     name: $("room-name").value.trim(),
     category: $("room-category").value.trim(),
+    city: $("room-city").value,
     calendarId: editingId ? undefined : $("room-calendar").value.trim(),
     photoUrl: $("room-photo").value.trim(),
     maxPeople: num("room-max-people"),

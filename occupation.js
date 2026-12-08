@@ -5,6 +5,8 @@
 //  Calcul fait par l'outil de réservation (reservation/Occupation.gs) :
 //  heures réservées / heures possibles du lundi au vendredi (8 h - 18 h),
 //  les réservations du samedi et du dimanche comptant quand même.
+//  Réservé à l'équipe Hiptown : un graphique par ville, avec les salles de cette
+//  ville (un admin de ville ou de site ne voit que la sienne).
 // ═══════════════════════════════════════════════════════
 
 import { call } from "./salles.js";
@@ -48,24 +50,38 @@ function rate(hours, maxHours) {
   return maxHours > 0 ? (hours / maxHours) * 100 : null;
 }
 
-/** Une ligne par mois : taux de chaque salle et global, réservations internes / externes. */
-function computeRows() {
+/** Une ligne par mois pour les salles d'une ville : taux de chaque salle et global, réservations internes / externes. */
+function computeRows(cityRooms) {
   const { data, kind } = state;
   return data.months.map(m => {
     let hours = 0, maxHours = 0;
     const rooms = {};
-    data.rooms.forEach(room => {
+    cityRooms.forEach(room => {
       const f = roomFigures(m, room.id, kind);
       rooms[room.id] = rate(f.hours, f.maxHours);
       hours += f.hours;
       maxHours += f.maxHours;
     });
-    const count = k => data.rooms.reduce((s, room) => s + (m.rooms[room.id]?.[k]?.bookings || 0), 0);
+    const count = k => cityRooms.reduce((s, room) => s + (m.rooms[room.id]?.[k]?.bookings || 0), 0);
     return {
       month: m.month, weekdays: m.weekdays, rooms, global: rate(hours, maxHours),
       internal: count("internal"), external: count("external")
     };
   });
+}
+
+function cityName(id) {
+  return (typeof PORTAIL !== "undefined" && PORTAIL.cities?.[id]?.name) || id || "Sans ville";
+}
+
+/** Salles regroupées par ville, dans l'ordre des villes du portail. */
+function cityGroups() {
+  const order = Object.keys((typeof PORTAIL !== "undefined" && PORTAIL.cities) || {});
+  const groups = {};
+  state.data.rooms.forEach(r => (groups[r.city] = groups[r.city] || []).push(r));
+  return Object.keys(groups)
+    .sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b))
+    .map(city => ({ city, rooms: groups[city] }));
 }
 
 export async function renderOccupancy() {
@@ -103,64 +119,72 @@ export async function renderOccupancy() {
 function draw() {
   const box = $("occ-box");
   const { data } = state;
-  const rows = computeRows();
-  const sel = rows.find(r => r.month === state.selected) || rows[rows.length - 1];
-  const color = i => ROOM_COLORS[i % ROOM_COLORS.length];
+  const groups = cityGroups();
+  const months = data.months.map(m => m.month);
+  const selected = months.includes(state.selected) ? state.selected : months[months.length - 1];
 
   const kindBtns = Object.entries(KIND_LABELS).map(([k, label]) =>
     `<button type="button" class="occ-seg${state.kind === k ? " active" : ""}" data-kind="${k}" aria-pressed="${state.kind === k}">${label}</button>`).join("");
   const monthsOpts = [6, 12, 24].map(n => `<option value="${n}"${state.months === n ? " selected" : ""}>${n} derniers mois</option>`).join("");
-  const monthOpts = rows.slice().reverse().map(r =>
-    `<option value="${r.month}"${r.month === sel.month ? " selected" : ""}>${escapeHtml(monthLabel(r.month, true))}${r.month === data.currentMonth ? " (en cours)" : ""}</option>`).join("");
+  const monthOpts = months.slice().reverse().map(mo =>
+    `<option value="${mo}"${mo === selected ? " selected" : ""}>${escapeHtml(monthLabel(mo, true))}${mo === data.currentMonth ? " (en cours)" : ""}</option>`).join("");
 
   const filters = `<div class="occ-filters">
       <div class="occ-segs" role="group" aria-label="Réservations comptées">${kindBtns}</div>
       <select class="profile-input occ-select" id="occ-months" aria-label="Période">${monthsOpts}</select>
+      <label for="occ-month" class="occ-month-label">Mois</label>
+      <select class="profile-input occ-select" id="occ-month">${monthOpts}</select>
       <button type="button" class="direct-btn occ-csv" id="occ-csv">⬇️ Rapport mensuel (Excel)</button>
     </div>`;
 
-  // Cases du mois choisi : global, puis chaque salle
-  const tiles = `<div class="occ-month-row">
-      <label for="occ-month" class="occ-month-label">Mois</label>
-      <select class="profile-input occ-select" id="occ-month">${monthOpts}</select>
-      <span class="stats-sub">${sel.weekdays} jours du lundi au vendredi · ${sel.internal + sel.external} réservations (${sel.internal} internes, ${sel.external} externes)</span>
-    </div>
-    <div class="occ-tiles">
-      <div class="occ-tile occ-tile-global"><span class="occ-tile-label"><i style="background:${GLOBAL_COLOR}"></i>Global</span><b>${pct(sel.global)}</b></div>
-      ${data.rooms.map((room, i) => `<div class="occ-tile"><span class="occ-tile-label"><i style="background:${color(i)}"></i>${escapeHtml(room.name)}</span><b>${pct(sel.rooms[room.id])}</b></div>`).join("")}
-    </div>`;
+  const blocks = groups.map((g, gi) => cityBlock(g, gi, selected, groups.length > 1)).join("");
+  box.innerHTML = filters + blocks;
 
-  const legend = `<div class="occ-legend">
-      <span><i style="background:${GLOBAL_COLOR};height:4px;"></i>Global</span>
-      ${data.rooms.map((room, i) => `<span><i style="background:${color(i)}"></i>${escapeHtml(room.name)}${room.archived ? " (retirée)" : ""}</span>`).join("")}
-    </div>`;
-
-  // Rapport mensuel
-  const head = `<tr><th>Mois</th>${data.rooms.map(r => `<th>${escapeHtml(r.name)}</th>`).join("")}<th>Global</th><th>Réservations internes</th><th>Réservations externes</th><th>Total</th></tr>`;
-  const body = rows.slice().reverse().map(r => `<tr${r.month === sel.month ? ' class="occ-row-sel"' : ""}>
-      <td>${escapeHtml(monthLabel(r.month, true))}${r.month === data.currentMonth ? ' <span class="stats-sub">(en cours)</span>' : ""}</td>
-      ${data.rooms.map(room => `<td>${pct(r.rooms[room.id])}</td>`).join("")}
-      <td><b>${pct(r.global)}</b></td><td>${r.internal}</td><td>${r.external}</td><td><b>${r.internal + r.external}</b></td></tr>`).join("");
-  const table = `<h4 class="stats-h4">Rapport mensuel</h4>
-    <div class="stats-scroll"><table class="stats-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
-
-  box.innerHTML = filters + tiles
-    + `<h4 class="stats-h4">Évolution du taux d'occupation (${KIND_LABELS[state.kind].toLowerCase()})</h4>`
-    + `<div class="occ-chart-wrap"><div id="occ-chart"></div><div class="occ-tip" id="occ-tip" hidden></div></div>`
-    + legend + table;
-
-  drawChart(rows);
+  const allRows = groups.map(g => ({ city: g.city, rooms: g.rooms, rows: computeRows(g.rooms) }));
+  allRows.forEach((g, gi) => drawChart(gi, g.rows, g.rooms));
 
   box.querySelectorAll(".occ-seg").forEach(b => b.addEventListener("click", () => { state.kind = b.dataset.kind; draw(); }));
   $("occ-month").addEventListener("change", e => { state.selected = e.target.value; draw(); });
   $("occ-months").addEventListener("change", e => { state.months = Number(e.target.value); renderOccupancy(); });
-  $("occ-csv").addEventListener("click", () => downloadCsv(rows));
+  $("occ-csv").addEventListener("click", () => downloadCsv(allRows));
+}
+
+/** Bloc d'une ville : cases du mois choisi, courbe, légende et rapport mensuel. */
+function cityBlock(group, gi, selected, showCity) {
+  const { data } = state;
+  const rooms = group.rooms;
+  const rows = computeRows(rooms);
+  const sel = rows.find(r => r.month === selected) || rows[rows.length - 1];
+  const color = i => ROOM_COLORS[i % ROOM_COLORS.length];
+
+  const title = `<h4 class="occ-city">📍 ${escapeHtml(cityName(group.city))}</h4>`;
+  const info = `<p class="stats-sub occ-info">${escapeHtml(monthLabel(sel.month, true))} : ${sel.weekdays} jours du lundi au vendredi · ${sel.internal + sel.external} réservations (${sel.internal} internes, ${sel.external} externes)</p>`;
+  const tiles = `<div class="occ-tiles">
+      <div class="occ-tile occ-tile-global"><span class="occ-tile-label"><i style="background:${GLOBAL_COLOR}"></i>Global ${escapeHtml(cityName(group.city))}</span><b>${pct(sel.global)}</b></div>
+      ${rooms.map((room, i) => `<div class="occ-tile"><span class="occ-tile-label"><i style="background:${color(i)}"></i>${escapeHtml(room.name)}</span><b>${pct(sel.rooms[room.id])}</b></div>`).join("")}
+    </div>`;
+  const legend = `<div class="occ-legend">
+      <span><i style="background:${GLOBAL_COLOR};height:4px;"></i>Global</span>
+      ${rooms.map((room, i) => `<span><i style="background:${color(i)}"></i>${escapeHtml(room.name)}${room.archived ? " (retirée)" : ""}</span>`).join("")}
+    </div>`;
+  const head = `<tr><th>Mois</th>${rooms.map(r => `<th>${escapeHtml(r.name)}</th>`).join("")}<th>Global</th><th>Réservations internes</th><th>Réservations externes</th><th>Total</th></tr>`;
+  const body = rows.slice().reverse().map(r => `<tr${r.month === sel.month ? ' class="occ-row-sel"' : ""}>
+      <td>${escapeHtml(monthLabel(r.month, true))}${r.month === data.currentMonth ? ' <span class="stats-sub">(en cours)</span>' : ""}</td>
+      ${rooms.map(room => `<td>${pct(r.rooms[room.id])}</td>`).join("")}
+      <td><b>${pct(r.global)}</b></td><td>${r.internal}</td><td>${r.external}</td><td><b>${r.internal + r.external}</b></td></tr>`).join("");
+
+  return `<section class="occ-city-block">${title}${info}${tiles}
+    <h4 class="stats-h4">Évolution du taux d'occupation (${KIND_LABELS[state.kind].toLowerCase()})</h4>
+    <div class="occ-chart-wrap"><div id="occ-chart-${gi}"></div><div class="occ-tip" id="occ-tip-${gi}" hidden></div></div>
+    ${legend}
+    <h4 class="stats-h4">Rapport mensuel${showCity ? " — " + escapeHtml(cityName(group.city)) : ""}</h4>
+    <div class="stats-scroll"><table class="stats-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+  </section>`;
 }
 
 /** Courbe en SVG : une ligne par salle, la ligne globale plus épaisse, survol mois par mois. */
-function drawChart(rows) {
-  const host = $("occ-chart");
-  const { data } = state;
+function drawChart(gi, rows, cityRooms) {
+  const host = $(`occ-chart-${gi}`);
   const W = Math.max(320, host.clientWidth || 640);
   const H = 260;
   const m = { top: 14, right: 16, bottom: 28, left: 42 };
@@ -195,7 +219,7 @@ function drawChart(rows) {
     return v === null || v === undefined ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
   }).join("");
 
-  const lines = data.rooms.map((room, i) => {
+  const lines = cityRooms.map((room, i) => {
     const col = ROOM_COLORS[i % ROOM_COLORS.length];
     const get = r => r.rooms[room.id];
     return `<path d="${path(get)}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` + dots(get, col, 3);
@@ -208,25 +232,25 @@ function drawChart(rows) {
 
   host.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Taux d'occupation des salles de réunion, mois par mois">
       ${grid.join("")}${xLabels}${selBand}${lines}${globalLine}
-      <line id="occ-cross" x1="0" x2="0" y1="${m.top}" y2="${m.top + ih}" stroke="#64748b" stroke-width="1" visibility="hidden"/>
-      <rect x="${m.left - 10}" y="0" width="${iw + 20}" height="${H}" fill="transparent" id="occ-hit" style="cursor:pointer"/>
+      <line class="occ-cross" x1="0" x2="0" y1="${m.top}" y2="${m.top + ih}" stroke="#64748b" stroke-width="1" visibility="hidden"/>
+      <rect x="${m.left - 10}" y="0" width="${iw + 20}" height="${H}" fill="transparent" class="occ-hit" style="cursor:pointer"/>
     </svg>`;
 
   // Survol : ligne verticale et bulle avec les valeurs du mois ; clic : choisit le mois
   const svg = host.querySelector("svg");
-  const tip = $("occ-tip");
-  const cross = $("occ-cross");
+  const tip = $(`occ-tip-${gi}`);
+  const cross = svg.querySelector(".occ-cross");
   const indexAt = evt => {
     const box = svg.getBoundingClientRect();
     const px = evt.clientX - box.left;
     return Math.max(0, Math.min(rows.length - 1, Math.round(((px - m.left) / iw) * (rows.length - 1))));
   };
-  const hit = $("occ-hit");
+  const hit = svg.querySelector(".occ-hit");
   hit.addEventListener("mousemove", evt => {
     const i = indexAt(evt);
     const r = rows[i];
     cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
-    const items = data.rooms.map((room, k) => ({ name: room.name, col: ROOM_COLORS[k % ROOM_COLORS.length], v: r.rooms[room.id] }))
+    const items = cityRooms.map((room, k) => ({ name: room.name, col: ROOM_COLORS[k % ROOM_COLORS.length], v: r.rooms[room.id] }))
       .sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
     tip.innerHTML = `<b>${escapeHtml(monthLabel(r.month, true))}</b>`
       + `<div class="occ-tip-row occ-tip-global"><i style="background:${GLOBAL_COLOR}"></i>Global<span>${pct(r.global)}</span></div>`
@@ -241,14 +265,18 @@ function drawChart(rows) {
   hit.addEventListener("click", evt => { state.selected = rows[indexAt(evt)].month; draw(); });
 }
 
-/** Fichier pour Excel ou Google Sheets : une ligne par mois. */
-function downloadCsv(rows) {
-  const { data } = state;
+/** Fichier pour Excel ou Google Sheets : une ligne par ville et par mois. */
+function downloadCsv(groups) {
   const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const num = v => v === null || v === undefined ? "" : String(Math.round(v * 10) / 10).replace(".", ",");
-  const lines = [["Mois", ...data.rooms.map(r => `${r.name} (%)`), "Global (%)", "Réservations internes", "Réservations externes", "Total réservations"].map(cell).join(";")];
-  rows.forEach(r => lines.push([monthLabel(r.month, true), ...data.rooms.map(room => num(r.rooms[room.id])), num(r.global), r.internal, r.external, r.internal + r.external].map(cell).join(";")));
-  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const lines = [];
+  groups.forEach(g => {
+    if (lines.length) lines.push("");
+    lines.push([cityName(g.city)].map(cell).join(";"));
+    lines.push(["Mois", ...g.rooms.map(r => `${r.name} (%)`), "Global (%)", "Réservations internes", "Réservations externes", "Total réservations"].map(cell).join(";"));
+    g.rows.forEach(r => lines.push([monthLabel(r.month, true), ...g.rooms.map(room => num(r.rooms[room.id])), num(r.global), r.internal, r.external, r.internal + r.external].map(cell).join(";")));
+  });
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = `occupation-salles-${KIND_LABELS[state.kind].toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`;

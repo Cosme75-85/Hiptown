@@ -2126,7 +2126,6 @@ body.av-noscroll { overflow: hidden; }
 .occ-seg.active { background: #1E1847; color: #fff; font-weight: 600; }
 .occ-select { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
 .occ-csv { width: auto !important; margin-top: 0 !important; padding: 8px 14px !important; }
-.occ-month-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
 .occ-month-label { font-size: 13px; font-weight: 600; color: var(--text-dark); }
 .occ-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 8px; }
 .occ-tile { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
@@ -2144,6 +2143,10 @@ body.av-noscroll { overflow: hidden; }
 .occ-tip-global { font-weight: 700; }
 .occ-tip-foot { margin-top: 6px; color: var(--text-soft); font-size: 11px; }
 .stats-table .occ-row-sel td { background: #eef2ff; }
+.occ-city-block { margin-top: 18px; padding-top: 4px; }
+.occ-city-block + .occ-city-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 24px; }
+.occ-city { font-size: 16px; font-weight: 700; color: var(--text-dark); margin: 0 0 2px; }
+.occ-info { margin: 0 0 10px; }
 /* ── Accueil sur ordinateur (accueil-ordi.js, nav.js) : bonjour, semaine, messages, accès rapide ── */
 .home-d { display: none; }
 @media (min-width: 900px) {
