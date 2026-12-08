@@ -437,14 +437,14 @@
           <p><b>Dernière étape :</b> créez votre compte Hiptown, gratuit et en une minute, pour envoyer votre demande.
             Votre créneau sera repris automatiquement.</p>
           <p>Petit déjeuner, déjeuner et autres services se choisissent juste après.
-            Déjà un compte ? <a id="loginLink" href="#" target="_blank" rel="noopener">Me connecter</a></p>
+            Déjà un compte ? <a id="loginLink" href="#" target="_top">Me connecter</a></p>
         </div>
       </div>
 
       <div class="modal-actions">
         <button class="btn-secondary" id="cancelBtn">Annuler</button>
         <button class="btn-primary" id="submitBtn" hidden>Envoyer la demande</button>
-        <a class="btn-primary" id="signupLink" href="#" target="_blank" rel="noopener" hidden>Créer mon compte et réserver</a>
+        <a class="btn-primary" id="signupLink" href="#" target="_top" hidden>Créer mon compte et réserver</a>
       </div>
     </div>
   </div>
@@ -613,6 +613,8 @@
       // Dans le portail seulement : le portail ouvre sa page sans recharger. Hors du portail
       // (consultation libre, sans compte), pas de lien : il n'y a pas encore de réservations.
       if (IS_EMBEDDED) navHtml += '<a class="nav-my-bookings" href="#" id="navMyBookings">📅 Mes prochaines réservations</a>';
+      // Consultation libre : les clients qui ont déjà un compte vont directement à la connexion du portail
+      else navHtml += '<a class="nav-my-bookings" href="' + PORTAL_URL + '?connexion=1" target="_top">🔑 Déjà client ? Se connecter</a>';
       $('categoryNav').innerHTML = navHtml;
       if (IS_EMBEDDED) {
         $('navMyBookings').addEventListener('click', e => {
