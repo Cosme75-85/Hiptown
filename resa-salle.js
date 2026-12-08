@@ -82,6 +82,18 @@ function openSignupForIntent() {
 document.addEventListener("hiptown-signed-out", openSignupForIntent);
 if (window.hiptownSignedOut) openSignupForIntent();
 
+// Lien « Déjà client ? Se connecter » de la page publique des salles (?connexion=1) :
+// la connexion s'ouvre directement (si personne n'est connecté)
+let wantsLogin = new URLSearchParams(location.search).get("connexion") === "1";
+if (wantsLogin) history.replaceState(null, "", location.pathname + location.hash);
+function openLoginForLink() {
+  if (!wantsLogin || intent) return;
+  wantsLogin = false;
+  if (window.openLoginScreen) window.openLoginScreen();
+}
+document.addEventListener("hiptown-signed-out", openLoginForLink);
+if (window.hiptownSignedOut) openLoginForLink();
+
 function frameUrl() {
   const params = new URLSearchParams({ embed: "1" });
   if (contact) {
