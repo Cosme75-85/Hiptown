@@ -7,6 +7,7 @@
 //  Tant qu'une ville n'a pas de document, ses comptes gardent les cases par défaut (app.js).
 //  Les exceptions d'un compte (extraTiles / hiddenTiles de sa fiche) s'appliquent par-dessus,
 //  et la case Gestion reste toujours affichée pour l'équipe.
+//  Réglage : Paramètres > Cases de l'accueil (rubrique visible pour l'admin général et l'admin de ville).
 //  Lecture publique ; écriture : l'admin général pour toutes les villes, l'admin de ville
 //  pour la sienne (firestore.rules), pas l'équipe de site ni le mode aperçu.
 
@@ -55,7 +56,7 @@ async function loadCityTiles() {
 }
 loadCityTiles();
 
-// ── Page Gestion > Cases de l'accueil ─────────────────────
+// ── Paramètres > Cases de l'accueil ───────────────────────
 
 function catalog() {
   return (window.tileCatalog ? window.tileCatalog() : []).filter(t => t.id !== ALWAYS);
@@ -146,27 +147,17 @@ document.addEventListener("hiptown-dashboard", e => {
   ctx = space !== "hiptown" || preview || (scope && scope.siteIds)
     ? null
     : { cities: scope ? [scope.city] : Object.keys(PORTAIL.cities || {}) };
-  const card = $("open-gestion-cases");
-  if (card) card.hidden = !ctx;
+  const group = $("settings-cases-ville");
+  if (group) group.hidden = !ctx;
 });
 document.addEventListener("hiptown-signed-out", () => {
   ctx = null;
-  const card = $("open-gestion-cases");
-  if (card) card.hidden = true;
+  const group = $("settings-cases-ville");
+  if (group) group.hidden = true;
 });
 
-$("open-gestion-cases")?.addEventListener("click", e => {
-  e.preventDefault();
-  if (!ctx) return;
-  window.hideAllAuth();
-  $("step-gestion-cases").hidden = false;
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-$("back-from-gestion-cases")?.addEventListener("click", () => {
-  window.hideAllAuth();
-  $("step-gestion").hidden = false;
-});
+// Rubrique ouverte : tableau à jour (réglage enregistré entre-temps, autre ville)
+$("settings-cases-ville")?.addEventListener("toggle", e => { if (e.target.open && ctx) render(); });
 $("cases-city")?.addEventListener("change", e => { shownCity = e.target.value; render(); });
 $("cases-save")?.addEventListener("click", save);
 $("cases-reset")?.addEventListener("click", reset);
