@@ -90,6 +90,9 @@
     return '<svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.info) + "</svg>";
   }
 
+  // Icône au trait, pour l'accueil sur ordinateur (accueil-ordi.js)
+  window.navIcon = svg;
+
   function escapeHtml(text) {
     const d = document.createElement("div");
     d.textContent = text == null ? "" : String(text);
@@ -200,18 +203,6 @@
     });
     html += "</div>";
     if (html !== lastHtml) { nav.innerHTML = html; lastHtml = html; }
-    addTileIcons();
-  }
-
-  /** Icône au trait sur chaque case : affichée à la place de l'émoji sur ordinateur (style.css). */
-  function addTileIcons() {
-    grid.querySelectorAll(".tile[data-id]").forEach(function (tile) {
-      if (tile.querySelector(".tile-line")) return;
-      const span = document.createElement("span");
-      span.className = "tile-line";
-      span.innerHTML = svg(TILE_ICON[tile.getAttribute("data-id")] || "info");
-      tile.insertBefore(span, tile.firstChild);
-    });
   }
 
   nav.addEventListener("click", function (e) {
