@@ -480,7 +480,17 @@
       <button class="direct-btn" id="stats-reset" type="button" hidden style="width:auto;margin-top:0;padding:8px 14px;color:#dc2626;">Remettre à zéro</button>
     </div>
 
-    <h3 style="font-size:14px;font-weight:700;margin:8px 0 4px;">🗓️ Réserver une salle de réunion</h3>
+    <!-- Taux d'occupation des salles de réunion — occupation.js et reservation/Occupation.gs -->
+    <h3 style="font-size:14px;font-weight:700;margin:8px 0 4px;">📈 Taux d'occupation des salles de réunion</h3>
+    <p class="profile-help" style="margin:0 0 10px;">
+      Heures réservées sur les heures possibles du lundi au vendredi (8 h - 18 h) ; les réservations
+      du samedi et du dimanche comptent quand même. Internes : coworkers et clients Hiptown (crédits)
+      et réunions ajoutées à la main dans l'agenda. Externes : clients salle de réunion (demandes validées).
+      Les demandes en attente ne comptent pas.
+    </p>
+    <div id="occ-box"></div>
+
+    <h3 style="font-size:14px;font-weight:700;margin:24px 0 4px;">🗓️ Réserver une salle de réunion</h3>
     <p class="profile-help" style="margin:0 0 10px;">
       « ext. » : lien public de l'outil de réservation ; « portail » : clients connectés.
       Une personne compte une fois par arrivée sur la page (elle compte de nouveau si elle la recharge).
