@@ -50,7 +50,7 @@ box.innerHTML = `
       <span class="home-d-msgs" id="home-d-msgs"></span>
     </button>
   </div>
-  <h2 class="home-d-section">Accès rapide</h2>`;
+  <div class="home-d-quick" id="home-d-quick"></div>`;
 $("step-dashboard").insertBefore(box, $("tiles-grid"));
 
 function clickTile(ids) {
@@ -59,6 +59,41 @@ function clickTile(ids) {
 }
 $("home-d-week").addEventListener("click", () => clickTile(["salles", "mesresa", "resasalle", "resacowork"]));
 $("home-d-msg").addEventListener("click", () => clickTile(["messages", "msgteam"]));
+
+// Actions rapides, dans cet ordre de préférence, parmi les cases du compte (les 4 premières présentes).
+// Le reste est dans le menu de gauche.
+const QUICK = [
+  { ids: ["salles", "resasalle", "resacowork"], label: "Réserver", icon: "cal" },
+  { ids: ["accueil"], label: "Prévenir d'un visiteur", icon: "bell" },
+  { ids: ["incident"], label: "Signaler un incident", icon: "alert" },
+  { ids: ["factures", "mesinfos"], label: "Mes factures", icon: "doc" },
+  { ids: ["gestion"], label: "Gestion", icon: "key" },
+  { ids: ["hipespaces"], label: "Sites", icon: "bld" },
+  { ids: ["hiptools"], label: "Outils Hiptown", icon: "tools" },
+  { ids: ["messages", "msgteam"], label: "Messages", icon: "msg" },
+  { ids: ["infocowork", "info"], label: "Le coworking", icon: "bld" },
+  { ids: ["adresses"], label: "Bonnes adresses", icon: "pin" },
+];
+const MAX_QUICK = 4;
+let quickHtml = "";
+
+function renderQuick() {
+  const present = id => document.querySelector(`#tiles-grid .tile[data-id="${id}"]`);
+  const picked = [];
+  QUICK.forEach(q => {
+    const id = q.ids.find(present);
+    if (id && picked.length < MAX_QUICK) picked.push({ ...q, id });
+  });
+  const html = picked.map(q => `<button type="button" class="home-d-qa" data-tile="${escapeHtml(q.id)}">`
+    + `<span class="home-d-qa-ic">${window.navIcon ? window.navIcon(q.icon) : ""}</span>${escapeHtml(q.label)}</button>`).join("");
+  if (html !== quickHtml) { $("home-d-quick").innerHTML = html; quickHtml = html; }
+}
+$("home-d-quick").addEventListener("click", e => {
+  const btn = e.target.closest(".home-d-qa");
+  if (btn) clickTile([btn.dataset.tile]);
+});
+// Cases reconstruites (réglage de la ville arrivé, exceptions du compte) : actions mises à jour
+new MutationObserver(renderQuick).observe($("tiles-grid"), { childList: true });
 
 function renderWeek() {
   const el = $("home-d-days");
@@ -128,6 +163,7 @@ document.addEventListener("hiptown-dashboard", e => {
   $("home-d-hello").textContent = first ? "Bonjour " + first : "Bonjour";
   box.hidden = false;
   renderMessages();
+  renderQuick();
   // Les réunions ne se chargent que sur grand écran (le bloc est masqué sur téléphone)
   loadedAt = 0;
   if (wide.matches) loadBookings(); else { bookings = null; token++; }

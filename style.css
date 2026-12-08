@@ -2119,14 +2119,14 @@ body.av-noscroll { overflow: hidden; }
 .cases-msg { font-size: 13px; color: var(--text-soft); margin-top: 10px; min-height: 1em; }
 
 /* ── Accueil sur ordinateur (accueil-ordi.js, nav.js) : bonjour, semaine, messages, accès rapide ── */
-.home-d, .tile-line { display: none; }
+.home-d { display: none; }
 @media (min-width: 900px) {
   body.nav-on .container:has(#step-dashboard:not([hidden])) { max-width: 1080px; padding: 28px 32px 48px; }
   body.nav-on #step-dashboard .dashboard-header { display: none; }
   body.nav-on .home-d:not([hidden]) { display: block; }
   .home-d-hello { font-size: 28px; font-weight: 800; color: var(--navy); margin: 0 0 18px; }
-  body.fond-sombre .home-d-hello, body.fond-sombre .home-d-section { color: #fff; }
-  .home-d-cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 26px; }
+  body.fond-sombre .home-d-hello { color: #fff; }
+  .home-d-cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; }
   .home-d-card {
     display: flex; flex-direction: column; gap: 12px; text-align: left; font: inherit; color: var(--navy);
     background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg);
@@ -2153,15 +2153,17 @@ body.av-noscroll { overflow: hidden; }
   .home-d-msg.unread .home-d-msg-last { color: var(--navy); font-weight: 600; }
   .home-d-msg.unread .home-d-av { box-shadow: 0 0 0 2px var(--notif); }
   .home-d-empty { font-size: 13px; color: var(--text-soft); line-height: 1.45; }
-  .home-d-section { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft); margin: 0 0 10px; }
 
-  /* Cases : petites cartes, rond bleu marine et icône au trait jaune, quatre par ligne */
-  body.nav-on #tiles-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  body.nav-on #tiles-grid .tile { min-height: 0; padding: 20px 12px 18px; gap: 10px; }
-  body.nav-on #tiles-grid .tile:hover { transform: translateY(-2px); }
-  body.nav-on #tiles-grid .tile-wide { grid-column: auto; flex-direction: column; justify-content: center; text-align: center; }
-  body.nav-on #tiles-grid .tile-icon, body.nav-on #tiles-grid .tile-desc { display: none; }
-  body.nav-on #tiles-grid .tile-line { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--yellow); }
-  body.nav-on #tiles-grid .tile-line .nav-ic { width: 24px; height: 24px; }
-  body.nav-on #tiles-grid .tile-title { font-size: 14px; }
+  /* Les cases laissent la place aux actions rapides : tout le reste est dans le menu de gauche */
+  body.nav-on #step-dashboard #tiles-grid { display: none; }
+  .home-d-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .home-d-qa {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg);
+    padding: 20px 12px 18px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--navy); cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  .home-d-qa:hover { border-color: var(--yellow); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30,24,71,0.10); }
+  .home-d-qa-ic { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--yellow); }
+  .home-d-qa-ic .nav-ic { width: 24px; height: 24px; }
 }
