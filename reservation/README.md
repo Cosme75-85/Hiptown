@@ -19,6 +19,7 @@ Il sert aussi la tuile « Réserver une salle de réunion » de l'espace coworki
 | `Messagerie.gs` | Emails et notifications de la messagerie du portail (voir « Notifications de la messagerie ») | ✅ |
 | `Accueil.gs` | Email à l'entreprise quand un visiteur se présente à l'accueil (page Hiptown-Accueil-1) | ✅ |
 | `Stats.gs` | Compteurs de clics sur la réservation (phase de test), lus dans Gestion > Statistiques | ✅ |
+| `Occupation.gs` | Taux d'occupation des salles de réunion (internes / externes, mois par mois), lu dans Gestion > Statistiques | ✅ |
 | `Avent.gs` | Calendrier de l'Avent des clients de Bordeaux : tirage des lots, crédits gagnés, gestion des lots et des gagnants | ✅ |
 | `Tests.gs` | Fonctions de diagnostic à lancer à la main (dont `testDevis`) | ✅ |
 | `Index.html` | La page affichée au client | ✅ |

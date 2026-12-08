@@ -243,6 +243,10 @@ function doPost(e) {
     if (body.action === 'resetBookingStats') {
       return jsonResponse(resetBookingStats(body.idToken));
     }
+    // Taux d'occupation des salles de réunion (voir Occupation.gs)
+    if (body.action === 'getRoomOccupancy') {
+      return jsonResponse(getRoomOccupancy(body.idToken, body.payload && body.payload.months));
+    }
     return jsonResponse({ success: false, message: 'Action inconnue.' });
   } catch (err) {
     return jsonResponse({ success: false, message: 'Erreur serveur : ' + err.message });
