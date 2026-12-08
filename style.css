@@ -2167,3 +2167,57 @@ body.av-noscroll { overflow: hidden; }
   .home-d-qa-ic { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--yellow); }
   .home-d-qa-ic .nav-ic { width: 24px; height: 24px; }
 }
+
+/* ── Banderole des communications, version réduite ──
+   Image à droite en petit format, titre et texte (2 lignes au plus) à gauche, sur téléphone comme sur ordinateur.
+   L'image seule (sans titre ni texte) reste sur toute la largeur, mais plus basse. */
+#events-banner { padding: 6px 16px 8px; border-bottom-width: 1.5px; }
+.events-header { margin-bottom: 5px; }
+.events-label { font-size: 12px; }
+.events-edit { padding: 2px 9px; font-size: 11.5px; }
+.comm-card { flex-direction: row-reverse; align-items: stretch; border-radius: var(--radius-md); }
+.events-track { border-radius: var(--radius-md); }
+.comm-img { flex: 0 0 34%; }
+.comm-info { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 6px 10px; }
+.comm-main { flex: 0 0 auto; width: 100%; }
+.comm-side { max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.comm-side .event-date { text-align: left; }
+.comm-btns { justify-content: flex-start; }
+.comm-title { font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.comm-text { font-size: 11.5px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.comm-btn { padding: 4px 10px; font-size: 11.5px; }
+.comm-card-full { flex-direction: column; }
+.comm-card-full .comm-img { flex: 1 1 auto; aspect-ratio: 6 / 1; }
+.comm-info-only { padding: 8px 10px; }
+@media (min-width: 600px) {
+  .comm-img { flex: 0 0 26%; }
+  .comm-card-full .comm-img { aspect-ratio: 8 / 1; }
+}
+
+/* ── Pages intérieures dans l'esprit de l'accueil (pages.js) ──
+   Titre seul en grand, cartes blanches, icônes au trait jaunes dans un rond bleu marine. */
+.container > section > .step-title {
+  background: none; border: none; box-shadow: none; padding: 0;
+  font-size: 24px; margin: 2px 0 18px;
+}
+body.fond-sombre .container > section > .step-title { color: #fff; box-shadow: none; }
+[data-ic] { flex-shrink: 0; }
+[data-ic="line"] {
+  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 50%; background: var(--navy) !important; color: var(--yellow) !important;
+}
+[data-ic="line"] .nav-ic { width: 22px; height: 22px; }
+[data-ic="keep"] { border-radius: 50%; }
+section:not(#step-dashboard) .tile-icon[data-ic] { width: 52px; height: 52px; }
+.service-card-icon[data-ic="line"] { margin: 0 auto 10px; }
+.outil-card, section:not(#step-dashboard) .tile { border-radius: var(--radius-lg); }
+.outil-card { padding: 18px 10px 16px; gap: 10px; }
+.outil-name { font-size: 12.5px; font-weight: 700; color: var(--navy); }
+section:not(#step-dashboard) .tile { min-height: 0; padding: 22px 12px 20px; }
+@media (min-width: 900px) {
+  .container > section > .step-title { font-size: 28px; }
+  section:not(#step-dashboard) .tile:hover { transform: translateY(-2px); }
+  /* Pages faites de cartes : même largeur que l'accueil, quatre cartes par ligne */
+  body.nav-on .container:has(> section:not([hidden]):not(#step-dashboard) > :is(.outils-grid, .tiles-grid, .services-grid)) { max-width: 1080px; padding: 28px 32px 48px; }
+  body.nav-on section:not(#step-dashboard) > :is(.outils-grid, .tiles-grid, .services-grid) { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+}
