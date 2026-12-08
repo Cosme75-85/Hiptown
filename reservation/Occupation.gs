@@ -17,6 +17,10 @@
  *  - heures réservées : toutes les heures réservées entre START_HOUR et END_HOUR,
  *    samedi et dimanche compris (le taux peut donc dépasser 100 % en théorie).
  * Le nombre de réservations d'un mois compte chaque réservation dans le mois où elle commence.
+ *
+ * Réservé à l'équipe Hiptown (comptes admin). Chaque salle a une ville (Gestion > Salles de réunion,
+ * Bordeaux par défaut) : le portail fait un graphique par ville. Un admin de ville ou de site
+ * ne reçoit que les salles de sa ville ; l'admin général les reçoit toutes.
  */
 
 const OCCUPANCY_DEFAULT_MONTHS = 12;
@@ -24,21 +28,23 @@ const OCCUPANCY_MAX_MONTHS = 24;
 const OCCUPANCY_CACHE_SECONDS = 600; // 10 minutes
 
 function getRoomOccupancy(idToken, months) {
+  let profile;
   try {
-    getAdminProfile(idToken);
+    profile = getAdminProfile(idToken);
   } catch (err) {
     return { success: false, message: err.message };
   }
+  const city = adminCity(profile);
   const count = Math.min(OCCUPANCY_MAX_MONTHS, Math.max(1, parseInt(months, 10) || OCCUPANCY_DEFAULT_MONTHS));
   const cache = CacheService.getScriptCache();
-  const cacheKey = 'OCCUPANCY:' + count;
+  const cacheKey = 'OCCUPANCY:' + count + ':' + (city || '*');
   const cached = cache.get(cacheKey);
   if (cached) {
     try { return JSON.parse(cached); } catch (err) { /* recalcul */ }
   }
   let result;
   try {
-    result = computeRoomOccupancy(count, new Date());
+    result = computeRoomOccupancy(count, new Date(), city);
   } catch (err) {
     return { success: false, message: 'Impossible de lire les agendas : ' + err.message };
   }
@@ -46,8 +52,8 @@ function getRoomOccupancy(idToken, months) {
   return result;
 }
 
-/** Calcul pur à partir des agendas : les « count » derniers mois, mois en cours compris. */
-function computeRoomOccupancy(count, now) {
+/** Calcul pur à partir des agendas : les « count » derniers mois, mois en cours compris (city : une seule ville). */
+function computeRoomOccupancy(count, now, city) {
   const first = new Date(now.getFullYear(), now.getMonth() - count + 1, 1);
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   const openHours = END_HOUR - START_HOUR;
@@ -64,7 +70,7 @@ function computeRoomOccupancy(count, now) {
   const monthIndex = date => (date.getFullYear() - first.getFullYear()) * 12 + date.getMonth() - first.getMonth();
 
   const rooms = [];
-  getAllSpaces().filter(s => Number(s.capacity || 1) === 1).forEach(space => {
+  getAllSpaces().filter(s => Number(s.capacity || 1) === 1 && (!city || cityOf(s) === city)).forEach(space => {
     const stats = months.map(m => ({
       maxHours: (m.weekdays - closedWeekdays(space, m.month)) * openHours,
       internal: { bookings: 0, hours: 0 },
@@ -92,7 +98,7 @@ function computeRoomOccupancy(count, now) {
       used = true;
     });
     if (space.archived && !used) return;
-    rooms.push({ id: space.id, name: space.name, archived: !!space.archived });
+    rooms.push({ id: space.id, name: space.name, city: cityOf(space), archived: !!space.archived });
     stats.forEach((s, i) => {
       s.internal.hours = Math.round(s.internal.hours * 10) / 10;
       s.external.hours = Math.round(s.external.hours * 10) / 10;
@@ -103,6 +109,7 @@ function computeRoomOccupancy(count, now) {
   return {
     success: true,
     openHours: openHours,
+    city: city,
     currentMonth: Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM'),
     rooms: rooms,
     months: months
