@@ -266,10 +266,6 @@
         <div class="outil-logo">🔔</div>
         <div class="outil-name">Accueil visiteurs</div>
       </a>
-      <a class="outil-card" href="#" id="open-gestion-cases" hidden>
-        <div class="outil-logo">🧩</div>
-        <div class="outil-name">Cases de l'accueil</div>
-      </a>
       <a class="outil-card" href="#" id="open-gestion-stats">
         <div class="outil-logo">📊</div>
         <div class="outil-name">Statistiques</div>
@@ -283,28 +279,6 @@
         <div class="outil-name">Voir comme une ville ou un client</div>
       </a>
     </div>
-  </section>
-
-  <!-- ÉTAPE : CASES DE L'ACCUEIL (admin général et admin de ville) — cases affichées par ville et par type de compte (cases-ville.js) -->
-  <section id="step-gestion-cases" hidden>
-    <button class="back-btn" id="back-from-gestion-cases">Gestion</button>
-    <h2 class="step-title" style="margin-bottom:4px;">🧩 Cases de l'accueil</h2>
-    <p style="font-size:13px;color:#64748b;margin-bottom:14px;">
-      Choisissez les cases que voient les comptes de la ville. Chacun peut toujours les déplacer,
-      et une exception reste possible sur un compte précis (Gestion des comptes).
-      La case Gestion reste toujours affichée pour l'équipe.
-    </p>
-    <div id="cases-city-row" hidden>
-      <label class="profile-label" for="cases-city">Ville</label>
-      <select id="cases-city" class="profile-input"></select>
-    </div>
-    <p id="cases-state" class="cases-state"></p>
-    <div class="cases-scroll"><table class="cases-table" id="cases-table"></table></div>
-    <div class="cases-actions">
-      <button type="button" class="direct-btn" id="cases-save">Enregistrer</button>
-      <button type="button" class="cases-reset" id="cases-reset">Remettre les cases par défaut</button>
-    </div>
-    <p id="cases-msg" class="cases-msg" aria-live="polite"></p>
   </section>
 
   <!-- ÉTAPE : ACCUEIL VISITEURS (admin) — cases des entreprises sur la page publique de la ville (accueil-gestion.js) -->
@@ -968,6 +942,27 @@
           <div class="fond-grid" id="settings-notif-colors"></div>
         </details>
       </details>
+      <!-- Admin général et admin de ville : cases affichées par ville et par type de compte (cases-ville.js) -->
+      <details class="settings-group" id="settings-cases-ville" hidden>
+        <summary class="settings-group-title">🧩 Cases de l'accueil</summary>
+        <p class="profile-help" style="margin:0 0 12px;">
+          Choisissez les cases que voient les comptes de la ville. Chacun peut toujours les déplacer,
+          et une exception reste possible sur un compte précis (Gestion des comptes).
+          La case Gestion reste toujours affichée pour l'équipe.
+        </p>
+        <div id="cases-city-row" hidden>
+          <label class="profile-label" for="cases-city">Ville</label>
+          <select id="cases-city" class="profile-input"></select>
+        </div>
+        <p id="cases-state" class="cases-state"></p>
+        <div class="cases-scroll"><table class="cases-table" id="cases-table"></table></div>
+        <div class="cases-actions">
+          <button type="button" class="direct-btn" id="cases-save">Enregistrer</button>
+          <button type="button" class="cases-reset" id="cases-reset">Remettre les cases par défaut</button>
+        </div>
+        <p id="cases-msg" class="cases-msg" aria-live="polite"></p>
+      </details>
+
       <p id="settings-message" class="profile-help" role="status" hidden></p>
     </div>
   </section>
