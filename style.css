@@ -2144,3 +2144,50 @@ body.av-noscroll { overflow: hidden; }
 .occ-tip-global { font-weight: 700; }
 .occ-tip-foot { margin-top: 6px; color: var(--text-soft); font-size: 11px; }
 .stats-table .occ-row-sel td { background: #eef2ff; }
+/* ── Accueil sur ordinateur (accueil-ordi.js, nav.js) : bonjour, semaine, messages, accès rapide ── */
+.home-d, .tile-line { display: none; }
+@media (min-width: 900px) {
+  body.nav-on .container:has(#step-dashboard:not([hidden])) { max-width: 1080px; padding: 28px 32px 48px; }
+  body.nav-on #step-dashboard .dashboard-header { display: none; }
+  body.nav-on .home-d:not([hidden]) { display: block; }
+  .home-d-hello { font-size: 28px; font-weight: 800; color: var(--navy); margin: 0 0 18px; }
+  body.fond-sombre .home-d-hello, body.fond-sombre .home-d-section { color: #fff; }
+  .home-d-cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 26px; }
+  .home-d-card {
+    display: flex; flex-direction: column; gap: 12px; text-align: left; font: inherit; color: var(--navy);
+    background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg);
+    padding: 18px 20px; cursor: pointer; min-height: 170px; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .home-d-card:hover { border-color: var(--yellow); box-shadow: 0 6px 20px rgba(30,24,71,0.10); }
+  .home-d-card-title { font-size: 17px; font-weight: 800; }
+  .home-d-week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .home-d-day { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 96px; background: var(--bg); border-radius: 10px; padding: 7px; }
+  .home-d-day.today { box-shadow: inset 0 0 0 2px var(--yellow); }
+  .home-d-day.past { opacity: 0.6; }
+  .home-d-dow { font-size: 12px; color: var(--text-soft); }
+  .home-d-meet { display: block; font-size: 11.5px; line-height: 1.3; padding: 4px 6px; border-radius: 6px; background: var(--c, var(--teal)); color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .home-d-more { font-size: 11px; color: var(--text-soft); }
+  .home-d-msgs { display: flex; flex-direction: column; }
+  .home-d-msg { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); min-width: 0; }
+  .home-d-msg:last-child { border-bottom: 0; }
+  .home-d-av { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: var(--yellow); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .home-d-msg-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .home-d-msg-top { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; }
+  .home-d-msg-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .home-d-msg-top small { margin-left: auto; color: var(--text-pale); font-size: 11.5px; flex-shrink: 0; }
+  .home-d-msg-last { font-size: 12.5px; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .home-d-msg.unread .home-d-msg-last { color: var(--navy); font-weight: 600; }
+  .home-d-msg.unread .home-d-av { box-shadow: 0 0 0 2px var(--notif); }
+  .home-d-empty { font-size: 13px; color: var(--text-soft); line-height: 1.45; }
+  .home-d-section { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft); margin: 0 0 10px; }
+
+  /* Cases : petites cartes, rond bleu marine et icône au trait jaune, quatre par ligne */
+  body.nav-on #tiles-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  body.nav-on #tiles-grid .tile { min-height: 0; padding: 20px 12px 18px; gap: 10px; }
+  body.nav-on #tiles-grid .tile:hover { transform: translateY(-2px); }
+  body.nav-on #tiles-grid .tile-wide { grid-column: auto; flex-direction: column; justify-content: center; text-align: center; }
+  body.nav-on #tiles-grid .tile-icon, body.nav-on #tiles-grid .tile-desc { display: none; }
+  body.nav-on #tiles-grid .tile-line { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--yellow); }
+  body.nav-on #tiles-grid .tile-line .nav-ic { width: 24px; height: 24px; }
+  body.nav-on #tiles-grid .tile-title { font-size: 14px; }
+}

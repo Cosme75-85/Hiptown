@@ -198,6 +198,28 @@ function applyBadge() {
 function refresh() {
   applyBadge();
   if (!$("msg-inbox").hidden) renderInbox();
+  document.dispatchEvent(new CustomEvent("hiptown-messages", { detail: previewItems() }));
+}
+
+/** Dernières discussions, pour l'accueil sur ordinateur (accueil-ordi.js) : la plus récente d'abord. */
+function previewItems() {
+  if (!me) return [];
+  const items = [];
+  if (isTeam()) {
+    inbox.forEach(c => items.push({ name: c.clientName || c.clientEmail || "Client", at: toDate(c.lastAt),
+      last: (c.lastFrom === "team" ? "Hiptown : " : "") + (c.lastText || ""), unread: directUnread(c, "Team") > 0 }));
+  } else if (ownConv) {
+    items.push({ name: "Équipe Hiptown", at: toDate(ownConv.lastAt),
+      last: (ownConv.lastFrom === "team" ? "" : "Vous : ") + (ownConv.lastText || ""), unread: directUnread(ownConv, "Client") > 0 });
+  }
+  channels.forEach(ch => {
+    const d = ch.data || {};
+    if (!d.lastText) return;
+    const who = d.lastAuthorUid === me.uid ? "Vous : " : (d.lastAuthorName ? d.lastAuthorName + " : " : "");
+    items.push({ name: ch.title, at: toDate(d.lastAt), last: who + d.lastText, unread: ch.unread > 0 });
+  });
+  return items.sort((a, b) => (b.at?.getTime() || 0) - (a.at?.getTime() || 0))
+    .map(it => ({ ...it, when: shortWhen(it.at) }));
 }
 
 // ── Abonnements temps réel ──

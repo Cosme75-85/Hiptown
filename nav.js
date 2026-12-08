@@ -67,6 +67,18 @@
     { ids: ["gestion"], label: "Gestion" },
   ];
 
+  // Menu de l'ordinateur : rubrique de chaque case (les autres restent en haut) et nom court
+  const DESKTOP_SECTION = {
+    infocowork: "Infos pratiques", info: "Infos pratiques", salleinfo: "Infos pratiques", services: "Infos pratiques",
+    complem: "Infos pratiques", adresses: "Infos pratiques", incident: "Infos pratiques", avis: "Infos pratiques",
+    marcel: "Infos pratiques", mesinfos: "Mon compte", factures: "Mon compte", mesresa: "Mon compte",
+  };
+  const SECTIONS = ["", "Infos pratiques", "Mon compte"];
+  const DESKTOP_LABEL = {
+    salles: "Réserver", resasalle: "Réserver", resacowork: "Réserver", messages: "Messages", msgteam: "Messages",
+    infocowork: "Le coworking", adresses: "Bonnes adresses", avis: "Laisser un avis", hipespaces: "Sites",
+  };
+
   const nav = document.createElement("nav");
   nav.id = "nav-portail";
   nav.className = "nav-portail";
@@ -125,7 +137,8 @@
       if (isMobile) used[group.label] = true;
       list.push({
         order: group ? MOBILE_GROUPS.indexOf(group) + 1 : 5,
-        key: "tile-" + id, label: title.replace(/^⭐\s*/, ""), short: group ? group.label : null,
+        key: "tile-" + id, label: DESKTOP_LABEL[id] || title.replace(/^⭐\s*/, "").trim(), short: group ? group.label : null,
+        section: DESKTOP_SECTION[id] || "",
         icon: TILE_ICON[id] || "info", mobile: isMobile, desktop: true, tileId: id, groupIds: group ? group.ids : [id],
         badge: badge && !badge.hidden ? badge.textContent : "",
         run: function () { openTile(id); },
@@ -134,15 +147,18 @@
     list.push({ order: 9, key: "account", label: "Mon compte", icon: "user", mobile: true, desktop: false,
                 run: function () { clickById("profile-link"); },
                 match: function (step) { return ACCOUNT_STEPS.includes(step); } });
-    list.push({ key: "profile", label: "Mon profil", icon: "user", mobile: false, desktop: true, group: "Mon compte",
+    list.push({ key: "profile", label: "Mon profil", icon: "user", mobile: false, desktop: true, section: "Mon compte",
                 run: function () { clickById("profile-link"); },
                 match: function (step) { return step === "step-profile"; } });
-    list.push({ key: "settings", label: "Paramètres", icon: "gear", mobile: false, desktop: true,
+    list.push({ section: "Mon compte", key: "settings", label: "Paramètres", icon: "gear", mobile: false, desktop: true,
                 run: function () { clickById("settings-link"); },
                 match: function (step) { return step === "step-settings"; } });
-    list.push({ key: "logout", label: "Déconnexion", icon: "out", mobile: false, desktop: true,
+    list.push({ section: "Mon compte", key: "logout", label: "Déconnexion", icon: "out", mobile: false, desktop: true,
                 run: function () { clickById("logout-btn"); }, match: function () { return false; } });
-    return list;
+    // Ordre du menu de l'ordinateur : par rubrique, dans l'ordre des cases (les onglets du téléphone suivent --o)
+    return list.map(function (item, i) { return { item: item, i: i }; }).sort(function (a, b) {
+      return (SECTIONS.indexOf(a.item.section || "") - SECTIONS.indexOf(b.item.section || "")) || (a.i - b.i);
+    }).map(function (x) { return x.item; });
   }
 
   /** L'élément correspond-il à l'écran affiché ? Sur téléphone, un onglet couvre tout son groupe. */
@@ -169,8 +185,12 @@
     current = items();
     const onMobile = !desktopQuery.matches;
     let html = '<div class="nav-logo"><img src="Logo%20Hiptown%20site.png" alt="Hiptown"/></div><div class="nav-list">';
+    let section = "";
     current.forEach(function (item, i) {
-      if (item.group) html += '<div class="nav-group">' + escapeHtml(item.group) + "</div>";
+      if (item.desktop && (item.section || "") !== section) {
+        section = item.section || "";
+        if (section) html += '<div class="nav-group">' + escapeHtml(section) + "</div>";
+      }
       const cls = "nav-item" + (item.mobile ? " nav-m" : "") + (item.desktop ? " nav-d" : "") +
                   (isActive(item, step, onMobile) ? " on" : "");
       html += '<button type="button" class="' + cls + '" data-i="' + i + '" style="--o:' + (item.order == null ? 5 : item.order) + '">' + svg(item.icon) +
@@ -180,6 +200,18 @@
     });
     html += "</div>";
     if (html !== lastHtml) { nav.innerHTML = html; lastHtml = html; }
+    addTileIcons();
+  }
+
+  /** Icône au trait sur chaque case : affichée à la place de l'émoji sur ordinateur (style.css). */
+  function addTileIcons() {
+    grid.querySelectorAll(".tile[data-id]").forEach(function (tile) {
+      if (tile.querySelector(".tile-line")) return;
+      const span = document.createElement("span");
+      span.className = "tile-line";
+      span.innerHTML = svg(TILE_ICON[tile.getAttribute("data-id")] || "info");
+      tile.insertBefore(span, tile.firstChild);
+    });
   }
 
   nav.addEventListener("click", function (e) {
