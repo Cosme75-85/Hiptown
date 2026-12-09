@@ -209,7 +209,9 @@
     const btn = e.target.closest(".nav-item");
     if (!btn) return;
     const item = current[Number(btn.getAttribute("data-i"))];
-    if (item) item.run();
+    if (!item) return;
+    if (window.hiptownCloseViewer) window.hiptownCloseViewer(); // page ouverte dans la visionneuse (liens.js)
+    item.run();
   });
 
   let pending = false;

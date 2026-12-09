@@ -2351,3 +2351,7 @@ body.fond-sombre .si-card { box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
 /* Recherche d'outils sous le bandeau */
 .has-hero .search-wrap { margin-bottom: 14px; }
 .has-hero .search-wrap input { width: 100%; margin: 0; padding: 14px 18px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; background: var(--white); box-shadow: 0 2px 12px rgba(30,24,71,0.07); }
+
+/* Visionneuse (liens.js) : le menu reste visible, à gauche sur ordinateur et en bas sur téléphone */
+@media (max-width: 899px) { body.nav-on .viewer { bottom: var(--nav-h); padding-bottom: 0; } }
+@media (min-width: 900px) { body.nav-on .viewer { left: var(--nav-w); } }
