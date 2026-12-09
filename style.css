@@ -2196,3 +2196,158 @@ body.av-noscroll { overflow: hidden; }
   .home-d-qa-ic { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--yellow); }
   .home-d-qa-ic .nav-ic { width: 24px; height: 24px; }
 }
+
+/* ── Banderole des communications, version réduite ──
+   Image à droite en petit format, titre et texte (2 lignes au plus) à gauche, sur téléphone comme sur ordinateur.
+   L'image seule (sans titre ni texte) reste sur toute la largeur, mais plus basse. */
+#events-banner { padding: 6px 16px 8px; border-bottom-width: 1.5px; }
+.events-header { margin-bottom: 5px; }
+.events-label { font-size: 12px; }
+.events-edit { padding: 2px 9px; font-size: 11.5px; }
+.comm-card { flex-direction: row-reverse; align-items: stretch; border-radius: var(--radius-md); }
+.events-track { border-radius: var(--radius-md); }
+.comm-img { flex: 0 0 34%; }
+.comm-info { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 6px 10px; }
+.comm-main { flex: 0 0 auto; width: 100%; }
+.comm-side { max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.comm-side .event-date { text-align: left; }
+.comm-btns { justify-content: flex-start; }
+.comm-title { font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.comm-text { font-size: 11.5px; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.comm-btn { padding: 4px 10px; font-size: 11.5px; }
+.comm-card-full { flex-direction: column; }
+.comm-card-full .comm-img { flex: 1 1 auto; aspect-ratio: 6 / 1; }
+.comm-info-only { padding: 8px 10px; }
+@media (min-width: 600px) {
+  .comm-img { flex: 0 0 26%; }
+  .comm-card-full .comm-img { aspect-ratio: 8 / 1; }
+}
+
+
+/* ── Pages intérieures : en-tête illustré (pages.js) ──
+   Bandeau citron : lien retour, grand titre, phrase, bouton principal, grand émoji dans un rond bleu nuit.
+   Les choix de la page deviennent des cartes blanches : en lignes sur téléphone, trois par ligne sur ordinateur. */
+.page-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center;
+  background: var(--yellow); color: var(--navy); border-radius: 28px;
+  padding: 22px 22px 24px; margin-bottom: 18px; box-shadow: 0 10px 36px rgba(30,24,71,0.18);
+}
+body.fond-sombre .page-hero { box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
+.page-hero-text { position: relative; z-index: 1; flex: 1; min-width: 0; max-width: calc(100% - 96px); }
+.container > section .page-hero .back-btn {
+  background: none; box-shadow: none; min-height: 0; padding: 0; margin: 0 0 6px; gap: 4px;
+  font-size: 14px; font-weight: 600; color: rgba(30,24,71,0.7);
+}
+.container > section .page-hero .back-btn::before {
+  width: 16px; height: 16px; background: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e1847' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.container > section .page-hero .back-btn:hover { color: var(--navy); background: none; text-decoration: underline; }
+.container > section .page-hero .step-title {
+  display: block; background: none; border: 0; box-shadow: none; padding: 0; margin: 0;
+  font-size: 28px; line-height: 1.1; color: var(--navy); overflow-wrap: normal; hyphens: auto;
+}
+.page-hero-sub { font-size: 14.5px; line-height: 1.4; color: rgba(30,24,71,0.8); margin: 8px 0 0; }
+.page-hero-cta {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 18px;
+  background: var(--navy); color: #fff; border: 0; border-radius: 999px; padding: 13px 22px;
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+}
+.page-hero-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(30,24,71,0.3); }
+.page-hero-cta-arrow { color: var(--yellow); font-size: 18px; line-height: 0; }
+.page-hero-art {
+  position: absolute; right: -22px; bottom: -26px; width: 130px; height: 130px; border-radius: 50%;
+  background: var(--navy); display: flex; align-items: center; justify-content: center;
+  font-size: 60px; line-height: 1; transform: rotate(-8deg);
+}
+.page-hero-art::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 3px dashed rgba(30,24,71,0.22); }
+.page-hero-art[hidden] { display: none; }
+.page-hero:has(.page-hero-art[hidden]) .page-hero-text { max-width: none; }
+
+/* Choix de la page : cartes blanches (lignes sur téléphone) */
+.has-hero > .tiles-grid { display: flex; flex-direction: column; gap: 12px; }
+.has-hero > .tiles-grid .tile {
+  flex-direction: row; justify-content: flex-start; align-items: center; text-align: left;
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; gap: 2px 14px;
+  min-height: 0; padding: 16px 18px; border-radius: 20px; border-color: transparent;
+}
+.has-hero > .tiles-grid .tile[hidden], .has-hero > .tiles-grid .tile.tile-in-hero { display: none; }
+.has-hero > .tiles-grid .tile:hover { transform: translateY(-2px); }
+.has-hero > .tiles-grid .tile-icon { grid-row: 1 / 3; width: 52px; height: 52px; border-radius: 16px; font-size: 28px; }
+.has-hero > .tiles-grid .tile-title { font-size: 16px; align-self: end; }
+.has-hero > .tiles-grid .tile-desc { grid-column: 2; font-size: 13px; align-self: start; }
+.has-hero > .tiles-grid .tile-desc:empty { display: none; }
+.has-hero > .tiles-grid .tile::after { content: "›"; grid-column: 3; grid-row: 1 / 3; font-size: 28px; line-height: 1; color: #b8b4cf; }
+
+@media (min-width: 900px) {
+  .page-hero { padding: 34px 40px; min-height: 200px; }
+  .page-hero-text { max-width: calc(100% - 300px); }
+  .container > section .page-hero .step-title { font-size: 40px; }
+  .page-hero-sub { font-size: 16.5px; }
+  .page-hero-art { width: 240px; height: 240px; font-size: 118px; right: 56px; bottom: -44px; }
+  /* Pages étroites (formulaires, messagerie) : grand rond plus petit, le titre garde sa place */
+  .container:not(:has(> section.has-hero:not([hidden]) :is(.tiles-grid, .outils-grid))) .page-hero-text { max-width: calc(100% - 170px); }
+  .container:not(:has(> section.has-hero:not([hidden]) :is(.tiles-grid, .outils-grid))) .page-hero-art { width: 150px; height: 150px; font-size: 72px; right: -10px; bottom: -30px; }
+  .container:not(:has(> section.has-hero:not([hidden]) :is(.tiles-grid, .outils-grid))) .page-hero .step-title { font-size: 32px; }
+  /* Page sans action principale : bandeau plus bas */
+  .page-hero:not(:has(.page-hero-cta)) { min-height: 150px; }
+  .page-hero:not(:has(.page-hero-cta)) .page-hero-art { width: 190px; height: 190px; font-size: 92px; bottom: -40px; }
+  /* Pages faites de cartes : largeur de l'accueil, trois cartes par ligne */
+  body.nav-on .container:has(> section.has-hero:not([hidden]) > .tiles-grid) { max-width: 1080px; padding: 28px 32px 48px; }
+  .has-hero > .tiles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .has-hero > .tiles-grid .tile {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px; position: relative;
+  }
+  .has-hero > .tiles-grid .tile-icon { margin-bottom: 8px; }
+  .has-hero > .tiles-grid .tile-title, .has-hero > .tiles-grid .tile-desc { align-self: auto; }
+  .has-hero > .tiles-grid .tile::after { position: absolute; top: 20px; right: 20px; }
+}
+
+/* Page « Salle de réunion » : cases qui informent (salles-infos.js) */
+.salles-infos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.salles-infos:empty { display: none; }
+.si-card {
+  display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: var(--navy);
+  background: var(--white); border: 0; border-radius: 20px; padding: 16px 18px; cursor: pointer;
+  box-shadow: 0 2px 12px rgba(30,24,71,0.07); transition: transform 0.15s, box-shadow 0.15s;
+}
+body.fond-sombre .si-card { box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+.si-card:hover { transform: translateY(-2px); }
+.si-lab { font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-soft); }
+.si-muted { font-size: 13px; color: var(--text-soft); }
+.si-next { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; }
+.si-next-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.si-next-txt b { font-size: 17px; }
+.si-date { display: flex; flex-direction: column; align-items: center; background: var(--navy); color: #fff; border-radius: 16px; padding: 8px 12px; min-width: 62px; flex-shrink: 0; }
+.si-date small { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--yellow); }
+.si-date b { font-size: 26px; line-height: 1.1; }
+.si-num { font-size: 32px; font-weight: 800; line-height: 1; }
+.si-num small { font-size: 14px; font-weight: 600; color: var(--text-soft); }
+.si-bar { display: block; height: 8px; border-radius: 4px; background: #eceaf6; overflow: hidden; margin-top: auto; }
+.si-bar i { display: block; height: 100%; background: var(--teal); border-radius: 4px; }
+.si-bar-low i { background: #f97316; }
+.si-loading { cursor: default; }
+@media (min-width: 900px) {
+  .salles-infos { grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .si-next { grid-column: auto; padding: 20px 22px; }
+  .si-card { padding: 20px 22px; min-height: 120px; }
+  .salles-infos:has(.si-card:only-child) { grid-template-columns: 1fr; }
+}
+/* Cartes d'outils (Informations du coworking, Outils Hiptown…) sous le bandeau : même style que les choix */
+.has-hero .outils-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.has-hero .outils-grid .outil-card {
+  position: relative; align-items: flex-start; justify-content: flex-start; text-align: left; gap: 10px;
+  padding: 16px; border-radius: 20px; border-color: transparent; background: var(--white);
+}
+.has-hero .outils-grid .outil-card:hover { transform: translateY(-2px); }
+.has-hero .outils-grid .outil-logo { width: 48px; height: 48px; border-radius: 14px; background: #f1effa; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.has-hero .outils-grid .outil-name { font-size: 14.5px; font-weight: 700; color: var(--navy); line-height: 1.25; }
+.has-hero .outils-grid .outil-card::after { content: "›"; position: absolute; top: 14px; right: 16px; font-size: 24px; line-height: 1; color: #b8b4cf; }
+@media (min-width: 900px) {
+  body.nav-on .container:has(> section.has-hero:not([hidden]) .outils-grid) { max-width: 1080px; padding: 28px 32px 48px; }
+  .has-hero .outils-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .has-hero .outils-grid .outil-card { padding: 22px; }
+}
+/* Recherche d'outils sous le bandeau */
+.has-hero .search-wrap { margin-bottom: 14px; }
+.has-hero .search-wrap input { width: 100%; margin: 0; padding: 14px 18px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; background: var(--white); box-shadow: 0 2px 12px rgba(30,24,71,0.07); }
