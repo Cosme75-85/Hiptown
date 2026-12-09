@@ -6,7 +6,8 @@
 //     - salles : toutes d'un coup, ou une par une (plusieurs possibles) ;
 //     - réservations : toutes, internes, externes, ou « Interne et externe » (deux courbes).
 //  2. Accueil de l'équipe : aperçu (taux du dernier mois terminé et petite courbe par ville),
-//     qui ouvre la page « Salle de réunion ».
+//     qui ouvre la page « Salle de réunion ». Il s'insère dans l'accueil existant : sur ordinateur,
+//     carte sous « Ma semaine » et « Messages » (accueil-ordi.js) ; sur téléphone, au-dessus des cases.
 //  Calcul fait par l'outil de réservation (reservation/Occupation.gs) : heures réservées /
 //  heures possibles du lundi au vendredi (8 h - 18 h), samedi et dimanche comptant quand même.
 //  Le serveur ne répond qu'aux comptes de l'équipe, et seulement pour leur ville.
@@ -328,12 +329,27 @@ function downloadCsv(rows, rooms) {
 const PREVIEW_MONTHS = 6;
 let preview = { token: 0, loadedAt: 0, data: null };
 
+const wideHome = window.matchMedia("(min-width: 900px)");
+
+/** Ordinateur (menu à gauche) : dans le bloc d'accueil, avant les actions rapides ; sinon au-dessus des cases. */
+function placePreview(card) {
+  const homeD = $("home-d");
+  const quick = $("home-d-quick");
+  const inHome = wideHome.matches && document.body.classList.contains("nav-on") && homeD && quick;
+  card.classList.toggle("home-d-card", !!inHome);
+  card.classList.toggle("occ-preview-in-home", !!inHome);
+  if (inHome) {
+    if (card.nextElementSibling !== quick) homeD.insertBefore(card, quick);
+  } else {
+    const grid = $("tiles-grid");
+    if (grid && card.nextElementSibling !== grid) grid.parentNode.insertBefore(card, grid);
+  }
+}
+
 function previewCard() {
   let card = $("occ-preview");
-  if (card) return card;
-  const dash = $("step-dashboard");
-  const grid = $("tiles-grid");
-  if (!dash || !grid) return null;
+  if (card) { placePreview(card); return card; }
+  if (!$("step-dashboard") || !$("tiles-grid")) return null;
   card = document.createElement("button");
   card.type = "button";
   card.id = "occ-preview";
@@ -341,7 +357,7 @@ function previewCard() {
   card.hidden = true;
   card.setAttribute("aria-label", "Ouvrir le taux d'occupation des salles de réunion");
   card.addEventListener("click", () => window.openTileAction && window.openTileAction("mesresa"));
-  dash.insertBefore(card, grid);
+  placePreview(card);
   return card;
 }
 
@@ -408,6 +424,15 @@ document.addEventListener("hiptown-signed-out", () => {
   const card = $("occ-preview");
   if (card) { card.hidden = true; card.innerHTML = ""; }
 });
+
+if (wideHome.addEventListener) wideHome.addEventListener("change", () => {
+  const card = $("occ-preview");
+  if (card) { placePreview(card); if (preview.data) renderPreview(); }
+});
+
+// Menu de gauche affiché ou masqué (nav.js) : l'aperçu change de place
+new MutationObserver(() => { const card = $("occ-preview"); if (card) placePreview(card); })
+  .observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
 let resizeTimer = null;
 window.addEventListener("resize", () => {

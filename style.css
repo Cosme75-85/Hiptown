@@ -2209,6 +2209,10 @@ body.av-noscroll { overflow: hidden; }
 .occ-chip.active { border-color: #1E1847; box-shadow: inset 0 0 0 1px #1E1847; font-weight: 600; background: #f5f3ff; }
 
 /* Aperçu sur l'accueil de l'équipe (occupation.js) */
+/* Ordinateur : carte de l'accueil, comme « Ma semaine » et « Messages » (home-d-card) */
+.occ-preview.occ-preview-in-home { margin: 0 0 18px; min-height: 0; gap: 10px; }
+.occ-preview.occ-preview-in-home .occ-preview-title { font-size: 17px; font-weight: 800; color: var(--navy); }
+.occ-preview.occ-preview-in-home .occ-preview-head { margin-bottom: 0; }
 .occ-preview { display: block; width: 100%; text-align: left; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md, 14px); padding: 14px 16px; margin: 0 0 18px; font: inherit; color: var(--text-dark); cursor: pointer; }
 .occ-preview:hover { border-color: #1E1847; }
 .occ-preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
