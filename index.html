@@ -454,7 +454,18 @@
       <button class="direct-btn" id="stats-reset" type="button" hidden style="width:auto;margin-top:0;padding:8px 14px;color:#dc2626;">Remettre à zéro</button>
     </div>
 
-    <h3 style="font-size:14px;font-weight:700;margin:8px 0 4px;">🗓️ Réserver une salle de réunion</h3>
+    <!-- Taux d'occupation des salles de réunion — occupation.js et reservation/Occupation.gs -->
+    <h3 style="font-size:14px;font-weight:700;margin:8px 0 4px;">📈 Taux d'occupation des salles de réunion</h3>
+    <p class="profile-help" style="margin:0 0 10px;">
+      Heures réservées sur les heures possibles du lundi au vendredi (8 h - 18 h) ; les réservations
+      du samedi et du dimanche comptent quand même. Internes : coworkers et clients Hiptown (crédits)
+      et réunions ajoutées à la main dans l'agenda. Externes : clients salle de réunion (demandes validées).
+      Les demandes en attente ne comptent pas. Un graphique par ville, avec les salles de cette ville
+      (la ville d'une salle se règle dans Gestion &gt; Salles de réunion). Visible uniquement par l'équipe Hiptown.
+    </p>
+    <div id="occ-box"></div>
+
+    <h3 style="font-size:14px;font-weight:700;margin:24px 0 4px;">🗓️ Réserver une salle de réunion</h3>
     <p class="profile-help" style="margin:0 0 10px;">
       « ext. » : lien public de l'outil de réservation ; « portail » : clients connectés.
       Une personne compte une fois par arrivée sur la page (elle compte de nouveau si elle la recharge).
@@ -567,6 +578,9 @@
       <label class="profile-label" for="room-category">Catégorie</label>
       <input type="text" id="room-category" class="profile-input" list="room-categories" maxlength="60" placeholder="Salles de réunion"/>
       <datalist id="room-categories"></datalist>
+      <label class="profile-label" for="room-city">Ville</label>
+      <select id="room-city" class="profile-input"></select>
+      <p class="profile-help">L'équipe de cette ville reçoit les demandes ; la salle compte dans le graphique d'occupation de la ville (Gestion &gt; Statistiques).</p>
       <label class="profile-label" for="room-calendar">Agenda Google</label>
       <input type="text" id="room-calendar" class="profile-input" maxlength="200" placeholder="laisser vide pour en créer un automatiquement"/>
       <p class="profile-help" id="room-calendar-help">Identifiant de l'agenda (Paramètres de l'agenda &gt; Intégrer l'agenda). Vide : un agenda est créé pour cette salle. Il ne se change plus ensuite.</p>

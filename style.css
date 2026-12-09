@@ -2118,6 +2118,35 @@ body.av-noscroll { overflow: hidden; }
 .cases-reset { padding: 10px 16px; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-md); font: inherit; font-size: 13px; color: var(--navy); cursor: pointer; }
 .cases-msg { font-size: 13px; color: var(--text-soft); margin-top: 10px; min-height: 1em; }
 
+/* Taux d'occupation des salles (occupation.js) : la page Statistiques prend plus de largeur sur ordinateur */
+.container:has(#step-gestion-stats:not([hidden])) { max-width: 980px; }
+.occ-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.occ-segs { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--white); }
+.occ-seg { border: 0; background: none; padding: 7px 14px; font-size: 13px; color: var(--text-soft); cursor: pointer; font-family: inherit; }
+.occ-seg.active { background: #1E1847; color: #fff; font-weight: 600; }
+.occ-select { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
+.occ-csv { width: auto !important; margin-top: 0 !important; padding: 8px 14px !important; }
+.occ-month-label { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+.occ-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.occ-tile { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.occ-tile b { font-size: 24px; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+.occ-tile-global { border-color: #1E1847; }
+.occ-tile-label { font-size: 12px; color: var(--text-soft); display: flex; align-items: center; gap: 6px; }
+.occ-tile-label i, .occ-legend i, .occ-tip-row i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; flex: none; }
+.occ-chart-wrap { position: relative; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 4px 0; overflow: hidden; }
+.occ-axis { font-size: 11px; fill: #64748b; font-family: inherit; }
+.occ-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-dark); margin: 8px 2px 4px; }
+.occ-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.occ-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px rgba(15,23,42,.12); padding: 8px 10px; font-size: 12px; color: var(--text-dark); min-width: 170px; }
+.occ-tip-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.occ-tip-row span { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
+.occ-tip-global { font-weight: 700; }
+.occ-tip-foot { margin-top: 6px; color: var(--text-soft); font-size: 11px; }
+.stats-table .occ-row-sel td { background: #eef2ff; }
+.occ-city-block { margin-top: 18px; padding-top: 4px; }
+.occ-city-block + .occ-city-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 24px; }
+.occ-city { font-size: 16px; font-weight: 700; color: var(--text-dark); margin: 0 0 2px; }
+.occ-info { margin: 0 0 10px; }
 /* ── Accueil sur ordinateur (accueil-ordi.js, nav.js) : bonjour, semaine, messages, accès rapide ── */
 .home-d { display: none; }
 @media (min-width: 900px) {
