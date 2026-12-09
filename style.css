@@ -2196,3 +2196,29 @@ body.av-noscroll { overflow: hidden; }
   .home-d-qa-ic { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--yellow); }
   .home-d-qa-ic .nav-ic { width: 24px; height: 24px; }
 }
+
+/* Page « Salle de réunion » de l'équipe : taux d'occupation et gestion des salles (occupation.js) */
+.container:has(#step-mes-resa:not([hidden]) #team-salles:not([hidden])) { max-width: 980px; }
+.team-salles-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin: 4px 0 4px; }
+.team-salles-h3 { font-size: 15px; font-weight: 700; margin: 0 0 4px; color: var(--text-dark); }
+.team-salles-manage { width: auto !important; margin: 0 !important; padding: 8px 14px !important; }
+.occ-cities { margin-bottom: 10px; }
+.occ-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.occ-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--white); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--text-dark); cursor: pointer; }
+.occ-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.occ-chip.active { border-color: #1E1847; box-shadow: inset 0 0 0 1px #1E1847; font-weight: 600; background: #f5f3ff; }
+
+/* Aperçu sur l'accueil de l'équipe (occupation.js) */
+.occ-preview { display: block; width: 100%; text-align: left; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md, 14px); padding: 14px 16px; margin: 0 0 18px; font: inherit; color: var(--text-dark); cursor: pointer; }
+.occ-preview:hover { border-color: #1E1847; }
+.occ-preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
+.occ-preview-title { display: block; font-size: 15px; font-weight: 700; }
+.occ-preview-sub { font-size: 12px; color: var(--text-soft); }
+.occ-preview-empty { display: block; font-size: 13px; color: var(--text-soft); margin-top: 6px; }
+.occ-preview-cities { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.occ-preview-city { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.occ-preview-name { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+.occ-preview-pct { font-size: 26px; font-variant-numeric: tabular-nums; }
+.occ-preview-split { font-size: 12px; color: var(--text-soft); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.occ-preview-split i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+.occ-preview-chart { display: block; margin-top: 4px; }
