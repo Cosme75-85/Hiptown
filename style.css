@@ -2305,3 +2305,6 @@ button.si-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(
   .si-week:last-child:nth-child(3) { grid-column: 2 / 4; }
   .salles-e > .tiles-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
 }
+/* Visionneuse (liens.js) : le menu reste visible, à gauche sur ordinateur et en bas sur téléphone */
+@media (max-width: 899px) { body.nav-on .viewer { bottom: var(--nav-h); padding-bottom: 0; } }
+@media (min-width: 900px) { body.nav-on .viewer { left: var(--nav-w); } }

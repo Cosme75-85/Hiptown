@@ -92,6 +92,13 @@
     bodyEl.innerHTML = "";
   }
 
+  // Menu du portail (nav.js) : un clic ferme la visionneuse avant d'ouvrir l'écran choisi
+  window.hiptownCloseViewer = function () {
+    if (viewer.hidden) return;
+    pushed = false;
+    closeViewer();
+  };
+
   // Bouton « ← Retour » : on recule dans l'historique, ce qui ferme la visionneuse
   viewer.querySelector(".viewer-close").addEventListener("click", function () {
     if (pushed) history.back();
