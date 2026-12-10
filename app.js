@@ -669,13 +669,15 @@
       var q = this.value.trim().toLowerCase();
       var cards = document.querySelectorAll(".outil-card");
       cards.forEach(function (card) {
-        var name = card.getAttribute("data-name") || "";
+        var name = (card.getAttribute("data-name") || "") + " " + card.textContent.toLowerCase();
         card.style.display = (!q || name.includes(q)) ? "" : "none";
       });
       document.querySelectorAll(".outils-category").forEach(function (cat) {
         var visible = Array.from(cat.querySelectorAll(".outil-card")).some(function(c) { return c.style.display !== "none"; });
         cat.style.display = visible ? "" : "none";
       });
+      var vide = document.getElementById("outils-vide");
+      if (vide) vide.hidden = Array.from(cards).some(function (c) { return c.style.display !== "none"; });
     });
   }
 

@@ -2312,3 +2312,77 @@ button.si-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(
 /* Visionneuse (liens.js) : le menu reste visible, à gauche sur ordinateur et en bas sur téléphone */
 @media (max-width: 899px) { body.nav-on .viewer { bottom: var(--nav-h); padding-bottom: 0; } }
 @media (min-width: 900px) { body.nav-on .viewer { left: var(--nav-w); } }
+
+/* ── Titres des pages comme « Salle de réunion » (titres.js) ──
+   Petit lien « ‹ Accueil », grand titre posé sur le fond, phrase d'explication dessous. */
+.titre-e > .back-btn {
+  background: none; box-shadow: none; min-height: 0; padding: 0; margin: 0 0 6px; gap: 4px;
+  font-size: 14px; font-weight: 600; color: var(--text-soft);
+}
+.titre-e > .back-btn::before {
+  width: 16px; height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e1847' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.titre-e > .back-btn:hover { background: none; box-shadow: none; text-decoration: underline; }
+body.fond-sombre .titre-e > .back-btn { color: rgba(255,255,255,0.78); box-shadow: none; }
+body.fond-sombre .titre-e > .back-btn::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe700' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E");
+}
+.container > section.titre-e > .step-title {
+  display: block; background: none; border: 0; box-shadow: none; padding: 0; margin: 0 0 18px;
+  font-size: 30px; line-height: 1.1; color: var(--navy);
+}
+.container > section.titre-e > .step-title + p { font-size: 15px !important; margin-top: -12px; }
+body.fond-sombre .container > section.titre-e > .step-title { color: #fff; box-shadow: none; }
+.container > section.titre-e > .titre-sub { font-size: 15px; color: var(--text-soft); margin: -12px 0 20px; }
+body.fond-sombre .container > section.titre-e > .titre-sub { color: rgba(255,255,255,0.78); }
+@media (min-width: 900px) {
+  .container > section.titre-e > .step-title { font-size: 36px; }
+}
+
+/* ── Page « Outils Hiptown » : une case colorée par outil, la couleur indique la rubrique ── */
+@media (min-width: 900px) {
+  body.nav-on .container:has(> #step-hiptown-outils:not([hidden])) { max-width: 1080px; padding: 28px 32px 48px; }
+}
+#step-hiptown-outils .outils-search { margin-bottom: 8px; max-width: 520px; }
+#outils-search {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; color: var(--navy);
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e1847' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") 16px center / 18px no-repeat;
+  border: 0; border-radius: 999px; padding: 13px 18px 13px 44px;
+  box-shadow: 0 2px 10px rgba(30,24,71,0.06);
+}
+#outils-search:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
+#step-hiptown-outils .outils-category { margin: 0; }
+#step-hiptown-outils .outils-category-title {
+  display: flex; align-items: center; gap: 10px;
+  margin: 26px 0 12px; padding: 0;
+  font-size: 19px; font-weight: 800; line-height: 1.2; color: var(--navy);
+  text-transform: none; letter-spacing: 0;
+}
+.outils-pastille { width: 14px; height: 14px; border-radius: 50%; background: var(--c-fort); flex-shrink: 0; box-shadow: 0 0 0 4px var(--c); }
+.outils-nb { font-size: 13px; font-weight: 700; color: var(--navy); background: var(--c); border-radius: 999px; padding: 2px 9px; }
+body.fond-sombre #step-hiptown-outils .outils-category-title { color: #fff !important; }
+#step-hiptown-outils .outils-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+#step-hiptown-outils .outil-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px;
+  min-height: 128px; box-sizing: border-box; padding: 16px; text-align: left; text-decoration: none;
+  background: var(--c); border: 0; border-radius: 22px; box-shadow: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+#step-hiptown-outils .outil-card::after {
+  content: "↗"; position: absolute; top: 16px; right: 16px; font-weight: 700; color: var(--navy);
+}
+#step-hiptown-outils .outil-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,24,71,0.14); }
+#step-hiptown-outils .outil-card:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+#step-hiptown-outils .outil-logo {
+  width: 48px; height: 48px; border-radius: 50%; background: var(--white);
+  display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: auto;
+}
+#step-hiptown-outils .outil-logo img { width: 28px; height: 28px; object-fit: contain; }
+#step-hiptown-outils .outil-name { margin-top: 12px; font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+#step-hiptown-outils .outil-desc { font-size: 12.5px; color: rgba(30,24,71,0.7); line-height: 1.3; }
+.outils-vide { margin: 24px 4px; font-size: 15px; color: var(--text-soft); }
+body.fond-sombre .outils-vide { color: rgba(255,255,255,0.8); }
+@media (min-width: 900px) {
+  #step-hiptown-outils .outils-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+}
