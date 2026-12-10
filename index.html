@@ -1192,107 +1192,123 @@
     </div>
   </section>
 
-  <!-- PAGE HIPTOWN OUTILS -->
+  <!-- PAGE HIPTOWN OUTILS : une case colorée par outil, la couleur indique la rubrique -->
   <section id="step-hiptown-outils" hidden>
   <button class="back-btn" id="back-from-hiptown-outils">Accueil</button>
   <h2 class="step-title">🛠️ Outils Hiptown</h2>
-  <div class="search-wrap">
-    <input type="text" id="outils-search" placeholder="🔍 Rechercher un outil…" autocomplete="off"/>
+  <p class="titre-sub">Tous les outils de l'équipe, en un clic.</p>
+  <div class="search-wrap outils-search">
+    <input type="search" id="outils-search" placeholder="Rechercher un outil…" autocomplete="off" aria-label="Rechercher un outil"/>
   </div>
   <div id="outils-container">
 
-    <div class="outils-category">
-      <div class="outils-category-title">💰 Facturation</div>
+    <div class="outils-category" style="--c:#fff6b3;--c-fort:#e6c800;">
+      <h3 class="outils-category-title"><span class="outils-pastille"></span>Facturation<span class="outils-nb">3</span></h3>
       <div class="outils-grid">
-        <a class="outil-card" href="https://eu1.getyooz.com/#/workspace/-2" target="_blank" data-name="yooz facturation">
-          <div class="outil-logo">🧾</div>
-          <div class="outil-name">Yooz</div>
+        <a class="outil-card" href="https://eu1.getyooz.com/#/workspace/-2" target="_blank" rel="noopener" data-name="yooz facturation">
+          <span class="outil-logo">🧾</span>
+          <span class="outil-name">Yooz</span>
+          <span class="outil-desc">Factures fournisseurs</span>
         </a>
-        <a class="outil-card" href="https://marcel.hiptown.co/" target="_blank" data-name="marcel facturation">
-          <div class="outil-logo"><img src="H.png" style="width:32px;height:32px;object-fit:contain;"/></div>
-          <div class="outil-name">Marcel</div>
+        <a class="outil-card" href="https://marcel.hiptown.co/" target="_blank" rel="noopener" data-name="marcel facturation">
+          <span class="outil-logo"><img src="H.png" alt=""/></span>
+          <span class="outil-name">Marcel</span>
+          <span class="outil-desc">Facturation clients</span>
         </a>
-        <a class="outil-card" href="https://app.leanpay.fr/login" target="_blank" data-name="leanpay facturation">
-          <div class="outil-logo">💳</div>
-          <div class="outil-name">Leanpay</div>
+        <a class="outil-card" href="https://app.leanpay.fr/login" target="_blank" rel="noopener" data-name="leanpay facturation">
+          <span class="outil-logo">💳</span>
+          <span class="outil-name">Leanpay</span>
+          <span class="outil-desc">Paiements en ligne</span>
         </a>
       </div>
     </div>
 
-    <div class="outils-category">
-      <div class="outils-category-title">🏠 État des lieux</div>
+    <div class="outils-category" style="--c:#dff7f2;--c-fort:#3cc4ad;">
+      <h3 class="outils-category-title"><span class="outils-pastille"></span>Commerce<span class="outils-nb">4</span></h3>
       <div class="outils-grid">
-        <a class="outil-card" href="https://app.nockee.fr/login?redirectUri=%2Finspection-report" target="_blank" data-name="nockee état des lieux">
-          <div class="outil-logo">📋</div>
-          <div class="outil-name">Nockee</div>
+        <a class="outil-card" href="https://hiptown.nocrm.io/leads?from=todo&amp;status=todo&amp;mode=pipe&amp;order=updated&amp;direction=desc" target="_blank" rel="noopener" data-name="nocrm commerce">
+          <span class="outil-logo">📈</span>
+          <span class="outil-name">NoCrm</span>
+          <span class="outil-desc">Suivi des prospects</span>
+        </a>
+        <a class="outil-card" href="https://docs.google.com/spreadsheets/d/18w1TEuTH3PgPQiS93DUVZ3j-67dOGzMOC3cKp0fzgGI/edit?gid=790763898#gid=790763898" target="_blank" rel="noopener" data-name="devis commerce">
+          <span class="outil-logo">📝</span>
+          <span class="outil-name">Devis</span>
+          <span class="outil-desc">Tableau des devis</span>
+        </a>
+        <a class="outil-card" href="https://docs.google.com/spreadsheets/d/1cGdu68qtmZLC0ez3a56RKh0sq2GtytA896TcALCeopg/edit?gid=11173933#gid=11173933" target="_blank" rel="noopener" data-name="facture dg commerce">
+          <span class="outil-logo">🧾</span>
+          <span class="outil-name">Facture DG</span>
+          <span class="outil-desc">Dépôts de garantie</span>
+        </a>
+        <a class="outil-card" href="https://docs.google.com/spreadsheets/d/1xkJ9s7LRGFaUxWCL5maYhNmBTJhEDnNzr9udtxsouOY/edit?gid=1406565597#gid=1406565597" target="_blank" rel="noopener" data-name="suivi rrm commerce">
+          <span class="outil-logo">📊</span>
+          <span class="outil-name">Suivi RRM</span>
+          <span class="outil-desc">Tableau de suivi</span>
         </a>
       </div>
     </div>
 
-    <div class="outils-category">
-      <div class="outils-category-title">📋 Organisation</div>
+    <div class="outils-category" style="--c:#e8e3fb;--c-fort:#8b7be0;">
+      <h3 class="outils-category-title"><span class="outils-pastille"></span>Plateformes digitales<span class="outils-nb">4</span></h3>
       <div class="outils-grid">
-        <a class="outil-card" href="https://www.notion.so" target="_blank" data-name="notion organisation">
-          <div class="outil-logo">📝</div>
-          <div class="outil-name">Notion</div>
+        <a class="outil-card" href="https://www.kactus.com/fr-be/managers/catalogs" target="_blank" rel="noopener" data-name="kactus plateformes">
+          <span class="outil-logo">🌵</span>
+          <span class="outil-name">Kactus</span>
+          <span class="outil-desc">Annonces bureaux</span>
+        </a>
+        <a class="outil-card" href="https://www.ubiq.fr" target="_blank" rel="noopener" data-name="ubiq plateformes">
+          <span class="outil-logo">📡</span>
+          <span class="outil-name">Ubiq</span>
+          <span class="outil-desc">Annonces bureaux</span>
+        </a>
+        <a class="outil-card" href="https://www.coworkingcafe.com" target="_blank" rel="noopener" data-name="coworking café plateformes">
+          <span class="outil-logo">☕</span>
+          <span class="outil-name">Coworking café</span>
+          <span class="outil-desc">Annonces coworking</span>
+        </a>
+        <a class="outil-card" href="https://www.hub-grade.com" target="_blank" rel="noopener" data-name="hub-grade plateformes">
+          <span class="outil-logo">🏢</span>
+          <span class="outil-name">Hub-grade</span>
+          <span class="outil-desc">Annonces bureaux</span>
         </a>
       </div>
     </div>
 
-    <div class="outils-category">
-      <div class="outils-category-title">💻 Plateformes digitales</div>
+    <div class="outils-category" style="--c:#e3f0ff;--c-fort:#5b9cf0;">
+      <h3 class="outils-category-title"><span class="outils-pastille"></span>Organisation<span class="outils-nb">1</span></h3>
       <div class="outils-grid">
-        <a class="outil-card" href="https://www.kactus.com/fr-be/managers/catalogs" target="_blank" data-name="kactus plateformes">
-          <div class="outil-logo">🌵</div>
-          <div class="outil-name">Kactus</div>
-        </a>
-        <a class="outil-card" href="https://www.ubiq.fr" target="_blank" data-name="ubiq plateformes">
-          <div class="outil-logo">📡</div>
-          <div class="outil-name">Ubiq</div>
-        </a>
-        <a class="outil-card" href="https://www.coworkingcafe.com" target="_blank" data-name="coworking café plateformes">
-          <div class="outil-logo">☕</div>
-          <div class="outil-name">Coworking café</div>
-        </a>
-        <a class="outil-card" href="https://www.hub-grade.com" target="_blank" data-name="hub-grade plateformes">
-          <div class="outil-logo">🏢</div>
-          <div class="outil-name">Hub-grade</div>
+        <a class="outil-card" href="https://www.notion.so" target="_blank" rel="noopener" data-name="notion organisation">
+          <span class="outil-logo">📝</span>
+          <span class="outil-name">Notion</span>
+          <span class="outil-desc">Notes et procédures</span>
         </a>
       </div>
     </div>
 
-    <div class="outils-category">
-      <div class="outils-category-title">👥 Ressources Humaines</div>
+    <div class="outils-category" style="--c:#ffe7dc;--c-fort:#f08a5d;">
+      <h3 class="outils-category-title"><span class="outils-pastille"></span>État des lieux<span class="outils-nb">1</span></h3>
       <div class="outils-grid">
-        <a class="outil-card" href="http://access.dsin.nexity.fr/" target="_blank" data-name="satawad ressources humaines rh">
-          <div class="outil-logo">👥</div>
-          <div class="outil-name">Satawad</div>
+        <a class="outil-card" href="https://app.nockee.fr/login?redirectUri=%2Finspection-report" target="_blank" rel="noopener" data-name="nockee état des lieux">
+          <span class="outil-logo">📋</span>
+          <span class="outil-name">Nockee</span>
+          <span class="outil-desc">Entrées et sorties</span>
         </a>
       </div>
     </div>
 
-    <div class="outils-category">
-      <div class="outils-category-title">💼 Commerce</div>
+    <div class="outils-category" style="--c:#fde4ef;--c-fort:#e66a9f;">
+      <h3 class="outils-category-title"><span class="outils-pastille"></span>Ressources humaines<span class="outils-nb">1</span></h3>
       <div class="outils-grid">
-        <a class="outil-card" href="https://hiptown.nocrm.io/leads?from=todo&status=todo&mode=pipe&order=updated&direction=desc" target="_blank" data-name="nocrm commerce">
-          <div class="outil-logo">📈</div>
-          <div class="outil-name">NoCrm</div>
-        </a>
-        <a class="outil-card" href="https://docs.google.com/spreadsheets/d/18w1TEuTH3PgPQiS93DUVZ3j-67dOGzMOC3cKp0fzgGI/edit?gid=790763898#gid=790763898" target="_blank" data-name="devis commerce">
-          <div class="outil-logo">📝</div>
-          <div class="outil-name">Devis</div>
-        </a>
-        <a class="outil-card" href="https://docs.google.com/spreadsheets/d/1cGdu68qtmZLC0ez3a56RKh0sq2GtytA896TcALCeopg/edit?gid=11173933#gid=11173933" target="_blank" data-name="facture dg commerce">
-          <div class="outil-logo">🧾</div>
-          <div class="outil-name">Facture DG</div>
-        </a>
-        <a class="outil-card" href="https://docs.google.com/spreadsheets/d/1xkJ9s7LRGFaUxWCL5maYhNmBTJhEDnNzr9udtxsouOY/edit?gid=1406565597#gid=1406565597" target="_blank" data-name="suivi rrm commerce">
-          <div class="outil-logo">📊</div>
-          <div class="outil-name">Suivi RRM</div>
+        <a class="outil-card" href="http://access.dsin.nexity.fr/" target="_blank" rel="noopener" data-name="satawad ressources humaines rh">
+          <span class="outil-logo">👥</span>
+          <span class="outil-name">Satawad</span>
+          <span class="outil-desc">Espace salarié</span>
         </a>
       </div>
     </div>
 
+    <p class="outils-vide" id="outils-vide" hidden>Aucun outil ne correspond à cette recherche.</p>
   </div>
 </section>
 
@@ -1678,6 +1694,7 @@
 <script src="nav.js"></script>
 <script src="historique.js"></script>
 <script src="liens.js"></script>
+<script src="titres.js"></script>
 <script type="module" src="app-auth.js"></script>
 <script type="module" src="breakfast.js"></script>
 <script type="module" src="resa-coworking.js"></script>
