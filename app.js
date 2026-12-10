@@ -100,7 +100,7 @@
   const SPACE_TILES = {
     salle:     ["accueil", "salles", "messages", "adresses", "services", "avis"],
     coworking: ["salles", "messages", "accueil", "mesinfos", "infocowork", "marcel", "incident", "adresses", "avis"],
-    hiptown:   ["hiptools", "hipespaces", "gestion", "msgteam", "salles", "accueil", "incident"],
+    hiptown:   ["hiptools", "hipespaces", "gestion", "msgteam", "salles", "mesresa", "accueil", "incident"],
   };
 
   // Tuiles réservées au personnel Hiptown (jamais affichées à un client, même ajoutées à la main)
@@ -414,6 +414,11 @@
         const url = (PORTAIL.accueilPages || {})[currentCity || PORTAIL.defaultSite];
         if (!url) return;
         tile = Object.assign({}, tile, { url: url });
+      }
+      // Équipe Hiptown : « Mes réservations » devient « Salle de réunion » (taux d'occupation,
+      // réservations de toutes les salles et gestion des salles, mes-reservations.js)
+      if (id === "mesresa" && space === "hiptown") {
+        tile = Object.assign({}, tile, { title: "Salle de réunion", desc: "Occupation, réservations et salles" });
       }
 
       const el = document.createElement("a");
