@@ -449,11 +449,41 @@ service cloud.firestore {
         && data.get('unreadClientCount', 0) == 0;
     }
 
+    // Conversation ouverte par l'équipe avec un client de son périmètre : la ville, le site
+    // et l'espace sont ceux de la fiche du client (pas ceux que la page envoie).
+    function isValidTeamConversation(uid, data) {
+      let client = get(/databases/$(database)/documents/users/$(uid)).data;
+      return isAdmin()
+        && client.get('role', null) in ['salle', 'coworking']
+        && client.get('status', null) == 'approved'
+        && canManageUser(client)
+        && data.keys().hasOnly(['uid', 'site', 'siteId', 'clientName', 'clientCompany', 'clientEmail',
+                                'clientRole', 'lastText', 'lastFrom', 'lastAt', 'unreadTeam', 'unreadClient',
+                                'unreadTeamCount', 'unreadClientCount'])
+        && data.uid == uid
+        && data.get('site', null) == client.get('site', null)
+        && data.get('siteId', null) == client.get('siteId', null)
+        && data.clientRole == client.role
+        && isShortText(data, 'clientName', 120)
+        && isShortText(data, 'clientCompany', 120)
+        && isShortText(data, 'clientEmail', 120)
+        && isMessageText(data.lastText, 200)
+        && data.lastFrom == 'team'
+        && data.lastAt == request.time
+        && data.unreadTeam == false
+        && data.unreadClient == true
+        && isUnreadCount(data, 'unreadClientCount', 0)
+        && data.get('unreadTeamCount', 0) == 0;
+    }
+
     match /conversations/{uid} {
       allow read: if isOwner(uid) || canManageUser(resource.data);
 
-      allow create: if isOwner(uid) && isClientAccount()
-        && isValidClientConversation(uid, request.resource.data);
+      // Le client ouvre sa conversation en écrivant, ou l'équipe l'ouvre en lui écrivant
+      // la première (client de son périmètre seulement).
+      allow create: if (isOwner(uid) && isClientAccount()
+          && isValidClientConversation(uid, request.resource.data))
+        || isValidTeamConversation(uid, request.resource.data);
 
       allow update: if
         // Client : nouveau message, ou messages de l'équipe marqués comme lus
@@ -484,6 +514,11 @@ service cloud.firestore {
           return get(/databases/$(database)/documents/conversations/$(uid)).data;
         }
 
+        // Après l'envoi : la conversation peut être créée dans le même envoi que le message
+        function conversationAfter() {
+          return getAfter(/databases/$(database)/documents/conversations/$(uid)).data;
+        }
+
         function isValidMessage(from) {
           return request.resource.data.keys().hasOnly(['from', 'authorUid', 'authorName', 'text', 'createdAt'])
             && request.resource.data.from == from
@@ -498,7 +533,7 @@ service cloud.firestore {
         // Le client écrit dans SA conversation (elle est créée dans le même envoi) ;
         // l'équipe répond dans les conversations de son périmètre.
         allow create: if (isOwner(uid) && isClientAccount() && isValidMessage('client'))
-          || (canManageUser(conversation()) && isValidMessage('team'));
+          || (isAdmin() && canManageUser(conversationAfter()) && isValidMessage('team'));
 
         // Un message envoyé ne se modifie pas et ne se supprime pas
         allow update, delete: if false;
@@ -507,13 +542,22 @@ service cloud.firestore {
 
     // Discussions de groupe (messagerie.js) :
     //  - channels/team-{ville} : l'équipe Hiptown de la ville (l'admin général les voit toutes)
+    //  - channels/villes-{ville}-{ville} : les équipes Hiptown de deux villes (ordre alphabétique)
     //  - channels/company-{id} : les coworkers d'une entreprise (l'équipe Hiptown n'y a pas accès)
+    //  - channels/site-{site} : les coworkers d'un même site (l'équipe Hiptown n'y a pas accès)
     function isChannelMember(channelId) {
       return (channelId.matches('team-.+') && isAdmin()
               && (isSuperAdmin() || channelId == 'team-' + mySite()))
+        || (channelId.matches('villes-[a-z0-9]+-[a-z0-9]+') && isAdmin()
+            && (isSuperAdmin()
+                || channelId.split('-')[1] == mySite()
+                || channelId.split('-')[2] == mySite()))
         || (channelId.matches('company-.+') && isApprovedRole('coworking')
             && myProfile().get('companyId', null) is string
-            && channelId == 'company-' + myProfile().companyId);
+            && channelId == 'company-' + myProfile().companyId)
+        || (channelId.matches('site-.+') && isApprovedRole('coworking')
+            && myProfile().get('siteId', null) is string
+            && channelId == 'site-' + myProfile().siteId);
     }
 
     match /channels/{channelId} {
