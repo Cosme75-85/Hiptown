@@ -18,6 +18,11 @@ const PORTAIL = {
 
   // Notifications de la messagerie (Firebase Cloud Messaging) : clé publique « Certificats Web Push »
   // (console Firebase > Paramètres du projet > Cloud Messaging). Vide = notifications désactivées.
+  // Agenda Google sur l'accueil (carte « Ma semaine », agenda-google.js) : « ID client OAuth »
+  // de type « Application Web » (console Google Cloud du projet erp-hiptown > API et services >
+  // Identifiants). Vide = bouton « Connecter mon agenda Google » masqué.
+  googleClientId: "",
+
   pushVapidKey: "BATXZYhGekMSy5fIxjZxHAHfjcu3arkV5idNE-P-9VicaK07FrWO6MYA0Rd-p0NzfL2YuVSDiSf2fs6DcPjD-Jk",
 
   // ── Villes et sites Hiptown ───────────────────────────
