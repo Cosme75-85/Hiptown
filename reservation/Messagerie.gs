@@ -26,7 +26,7 @@ function notifyNewMessage(idToken, raw) {
     const channelId = String(raw.channelId || '');
     const messageId = String(raw.messageId || '');
     const isChannel = !!channelId;
-    if (isChannel ? !/^(team|company)-[A-Za-z0-9_-]{1,120}$/.test(channelId) : !/^[A-Za-z0-9]{1,128}$/.test(convId)) {
+    if (isChannel ? !/^(team|company|site|villes)-[A-Za-z0-9_-]{1,120}$/.test(channelId) : !/^[A-Za-z0-9]{1,128}$/.test(convId)) {
       return { success: false, message: 'Message inconnu.' };
     }
     if (!/^[A-Za-z0-9]{1,64}$/.test(messageId)) return { success: false, message: 'Message inconnu.' };
@@ -311,17 +311,28 @@ function pushToTeam(conv, msg) {
   }, token);
 }
 
-/** Discussion de groupe : l'équipe de la ville, ou les collègues de l'entreprise (sauf l'auteur). */
+/** Discussion de groupe : l'équipe de la ville, les équipes de deux villes, les collègues
+ *  de l'entreprise ou les coworkers du site (sauf l'auteur). */
 function pushChannelMessage(channelId, msg, authorUid) {
   const token = serviceAccountToken();
   if (!token) return;
   let uids = [];
   let title = '';
   const author = cleanText(msg.authorName, 60);
+  const cap = c => c.charAt(0).toUpperCase() + c.slice(1);
   if (channelId.indexOf('team-') === 0) {
     const city = channelId.slice(5);
     uids = usersWhere(token, 'role', 'admin').filter(a => !a.site || a.site === city).map(a => a.uid);
-    title = '💬 Équipe ' + city.charAt(0).toUpperCase() + city.slice(1);
+    title = '💬 Équipe ' + cap(city);
+  } else if (channelId.indexOf('villes-') === 0) {
+    // Deux villes : leurs équipes (l'admin général n'est pas prévenu, il n'y est pas inscrit)
+    const pair = channelId.slice(7).split('-');
+    uids = usersWhere(token, 'role', 'admin').filter(a => a.site && pair.indexOf(a.site) !== -1).map(a => a.uid);
+    title = '💬 Équipes ' + pair.map(cap).join(' · ');
+  } else if (channelId.indexOf('site-') === 0) {
+    const siteId = channelId.slice(5);
+    uids = usersWhere(token, 'siteId', siteId).filter(u => u.role === 'coworking').map(u => u.uid);
+    title = '💬 Coworkers ' + siteId.toUpperCase();
   } else {
     const companyId = channelId.slice(8);
     uids = usersWhere(token, 'companyId', companyId).filter(u => u.role === 'coworking').map(u => u.uid);

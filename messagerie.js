@@ -5,14 +5,18 @@
 //      conversation avec l'équipe de sa ville. L'équipe voit les conversations de son
 //      périmètre (comme « Gestion des comptes ») : l'admin général toutes les villes,
 //      un admin de ville la sienne, un employé les clients de ses sites.
-//   2. Entre collègues d'une entreprise coworking : une discussion par entreprise,
-//      réservée à ses coworkers (l'équipe Hiptown n'y a pas accès).
-//   3. Équipe Hiptown : une discussion interne par ville (l'admin général les voit toutes).
+//      L'équipe peut aussi écrire la première à n'importe quel client de son périmètre.
+//   2. Entre clients coworking : une discussion par entreprise (collègues) et une par site
+//      (tous les coworkers du site). L'équipe Hiptown n'y a pas accès.
+//   3. Équipe Hiptown : une discussion interne par ville (l'admin général les voit toutes),
+//      et une discussion avec l'équipe de chacune des autres villes.
 //
 //  Firestore (voir firestore.rules) :
 //    conversations/{uid du client}(/messages)  → 1. dernier message, non-lus, ville et site
-//    channels/company-{id entreprise}(/messages) → 2.
-//    channels/team-{ville}(/messages)            → 3.
+//    channels/company-{id entreprise}(/messages) → 2. collègues
+//    channels/site-{site}(/messages)             → 2. coworkers du site
+//    channels/team-{ville}(/messages)            → 3. équipe de la ville
+//    channels/villes-{ville}-{ville}(/messages)  → 3. deux villes (ordre alphabétique)
 //  Les messages arrivent en temps réel (onSnapshot), sans recharger la page.
 //  Discussions de groupe : « lu jusqu'à » gardé sur l'appareil (localStorage).
 //
@@ -30,7 +34,7 @@ import { playNotificationSound } from "./notif-sound.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   collection, doc, query, where, orderBy, limitToLast, onSnapshot, writeBatch, updateDoc, serverTimestamp,
-  getDoc, setDoc, increment, getCountFromServer, Timestamp
+  getDoc, getDocs, setDoc, increment, getCountFromServer, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getMessaging, getToken, isSupported
@@ -46,7 +50,8 @@ const $ = id => document.getElementById(id);
 let me = null;             // { uid, space, name, company, companyId, email, site, siteId, scope }
 let inbox = [];            // équipe : conversations clients de son périmètre
 let ownConv = null;        // client : sa conversation avec l'équipe Hiptown
-let channels = [];         // discussions de groupe : [{ id, title, sub, data }]
+let channels = [];         // discussions de groupe : [{ id, title, sub, section, data }]
+let clients = null;        // équipe : clients de son périmètre, pour leur écrire la première (chargés à la demande)
 let current = null;        // discussion affichée : { kind: "direct", id: uid } ou { kind: "channel", id }
 let currentConv = null;    // conversation client affichée (dernier message, non-lus...)
 let stops = [];            // désabonnements temps réel (listes)
@@ -128,19 +133,35 @@ function directUnread(conv, side) {
 
 /** Discussions de groupe du compte connecté (mêmes conditions que firestore.rules). */
 function groupChannels() {
+  const list = [];
   if (isTeam()) {
     // Admin général : toutes les villes ; sinon la sienne
     const cities = me.scope ? [me.scope.city] : Object.keys(PORTAIL.cities || {});
-    return cities.map(city => ({
+    cities.forEach(city => list.push({
       id: "team-" + city,
       title: "Équipe Hiptown " + cityName(city),
-      sub: "Discussion interne de l'équipe"
+      sub: "Discussion interne de l'équipe",
+      section: "team"
     }));
+    // Une discussion avec l'équipe de chaque autre ville (l'admin général écrit déjà dans chaque ville)
+    if (me.scope?.city) {
+      Object.keys(PORTAIL.cities || {}).filter(city => city !== me.scope.city).forEach(city => list.push({
+        id: "villes-" + [me.scope.city, city].sort().join("-"),
+        title: "Équipe Hiptown " + cityName(city),
+        sub: "Entre les équipes de " + cityName(me.scope.city) + " et " + cityName(city),
+        section: "cities"
+      }));
+    }
+    return list;
   }
   if (me.space === "coworking" && me.companyId) {
-    return [{ id: "company-" + me.companyId, title: me.company || "Mon entreprise", sub: "Discussion entre collègues" }];
+    list.push({ id: "company-" + me.companyId, title: me.company || "Mon entreprise", sub: "Discussion entre collègues", section: "clients" });
   }
-  return [];
+  if (me.space === "coworking" && me.siteId) {
+    list.push({ id: "site-" + me.siteId, title: "Coworkers " + (siteName(me.site, me.siteId) || me.siteId),
+      sub: "Discussion entre tous les coworkers du site", section: "clients" });
+  }
+  return list;
 }
 
 // ── Pastille « non lu » sur la tuile Messagerie ──
@@ -228,6 +249,7 @@ function stopAll() {
   if (stopMessages) stopMessages();
   stops = []; stopMessages = null;
   inbox = []; ownConv = null; channels = []; current = null; currentConv = null;
+  clients = null; pendingClient = null;
 }
 
 /** Requête de la boîte de réception, au même périmètre que les règles Firestore (voir admin.js). */
@@ -303,12 +325,76 @@ function channelItem(ch) {
     last: d.lastText ? who + d.lastText : "Aucun message pour le moment", unread: ch.unread > 0 });
 }
 
+// ── Équipe : écrire la première à un client de son périmètre ──
+function newConversationHtml() {
+  if (clients === null) {
+    return '<button type="button" class="msg-new-btn" id="msg-new-open">✏️ Écrire à un client</button>';
+  }
+  if (!clients.length) return '<p class="msg-empty">Aucun client dans votre périmètre.</p>';
+  const options = clients.map(u => `<option value="${escapeHtml(u.uid)}">${escapeHtml(u.label)}</option>`).join("");
+  return `<div class="msg-new">
+    <select id="msg-new-client" class="msg-new-select" aria-label="Client à qui écrire">
+      <option value="">Choisir un client…</option>${options}
+    </select>
+    <button type="button" class="msg-new-btn" id="msg-new-go">Écrire</button>
+  </div>`;
+}
+
+function clientLabel(u) {
+  const name = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "Client";
+  return [name, u.companyNameHint || u.companyName || "", u.role === "salle" ? "Salle de réunion" : "Coworking",
+    !me.scope ? cityName(u.site) : "", siteName(u.site, u.siteId)].filter(Boolean).join(" · ");
+}
+
+/** Clients validés du périmètre (même requête que les règles Firestore : ville, puis sites). */
+async function loadClients() {
+  const filters = [];
+  if (me.scope?.city) filters.push(where("site", "==", me.scope.city));
+  if (me.scope?.siteIds) {
+    if (!me.scope.siteIds.length) { clients = []; return; }
+    filters.push(where("siteId", "in", me.scope.siteIds.slice(0, 30)));
+  }
+  try {
+    const snap = await getDocs(query(collection(db, "users"), ...filters));
+    clients = snap.docs.map(d => ({ uid: d.id, ...d.data() }))
+      .filter(u => u.status === "approved" && (u.role === "salle" || u.role === "coworking"))
+      .map(u => ({ ...u, label: clientLabel(u) }))
+      .sort((a, b) => a.label.localeCompare(b.label, "fr"));
+  } catch (err) {
+    console.error(err);
+    clients = null;
+    alert("Impossible de charger la liste des clients.");
+  }
+}
+
+/** Ouvre la conversation avec ce client (elle sera créée au premier message s'il n'en a pas). */
+function startConversation(uid) {
+  const u = (clients || []).find(c => c.uid === uid);
+  if (!u) return;
+  if (!inbox.some(c => c.uid === uid)) {
+    pendingClient = {
+      uid,
+      site: u.site || null,
+      siteId: u.siteId || null,
+      clientName: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "",
+      clientCompany: u.companyNameHint || u.companyName || "",
+      clientEmail: u.email || "",
+      clientRole: u.role
+    };
+  }
+  openThread({ kind: "direct", id: uid });
+}
+
+let pendingClient = null;  // équipe : client choisi qui n'a pas encore de conversation
+
 function renderInbox() {
   const list = $("msg-inbox-list");
   const parts = [];
   if (isTeam()) {
-    parts.push('<h3 class="msg-section">Équipe</h3>', channels.map(channelItem).join(""));
-    parts.push('<h3 class="msg-section">Clients</h3>');
+    parts.push('<h3 class="msg-section">Équipe</h3>', channels.filter(ch => ch.section === "team").map(channelItem).join(""));
+    const cities = channels.filter(ch => ch.section === "cities");
+    if (cities.length) parts.push('<h3 class="msg-section">Autres villes</h3>', cities.map(channelItem).join(""));
+    parts.push('<h3 class="msg-section">Clients</h3>', newConversationHtml());
     if (!inbox.length) {
       parts.push('<p class="msg-empty">Aucune conversation client pour le moment. Les messages des clients apparaîtront ici.</p>');
     }
@@ -333,7 +419,9 @@ function renderInbox() {
     }));
     parts.push(channels.map(channelItem).join(""));
   }
+  const chosen = $("msg-new-client")?.value; // le choix en cours reste quand un message arrive
   list.innerHTML = parts.join("");
+  if (chosen && $("msg-new-client")) $("msg-new-client").value = chosen;
 }
 
 // ── Discussion affichée ──
@@ -408,12 +496,19 @@ function closeThread() {
   stopMessages = null;
   current = null;
   currentConv = null;
+  pendingClient = null;
 }
 
 function openThread(target) {
+  const pending = pendingClient;
   closeThread();
+  pendingClient = pending;
   current = target;
-  if (target.kind === "direct") currentConv = isTeam() ? (inbox.find(c => c.uid === target.id) || null) : ownConv;
+  if (target.kind === "direct") {
+    currentConv = isTeam()
+      ? (inbox.find(c => c.uid === target.id) || (pendingClient?.uid === target.id ? { ...pendingClient } : null))
+      : ownConv;
+  }
   $("msg-inbox").hidden = true;
   $("msg-thread").hidden = false;
   $("msg-error").hidden = true;
@@ -487,7 +582,14 @@ async function send() {
       text,
       createdAt: serverTimestamp()
     });
-    if (isTeam()) {
+    if (isTeam() && !inbox.some(c => c.uid === target.id) && pendingClient?.uid === target.id) {
+      // Première conversation avec ce client, ouverte par l'équipe
+      batch.set(convRef, {
+        ...pendingClient,
+        lastText: preview, lastFrom: "team", lastAt: serverTimestamp(),
+        unreadTeam: false, unreadTeamCount: 0, unreadClient: true, unreadClientCount: 1
+      });
+    } else if (isTeam()) {
       batch.update(convRef, {
         lastText: preview, lastFrom: "team", lastAt: serverTimestamp(),
         unreadTeam: false, unreadTeamCount: 0, unreadClient: true, unreadClientCount: increment(1)
@@ -521,6 +623,7 @@ async function send() {
     $("msg-send").disabled = false;
   }
   if (target.kind === "channel") markChannelRead(target.id);
+  if (target.kind === "direct" && pendingClient?.uid === target.id) pendingClient = null;
   notifyRecipients(target.kind === "channel" ? { channelId: target.id, messageId: msgRef.id }
     : { conversationId: target.id, messageId: msgRef.id });
 }
@@ -618,9 +721,19 @@ function autoGrow() {
 document.addEventListener("hiptown-dashboard", e => {
   const d = e.detail || {};
   stopAll();
-  if (!d.uid || !["salle", "coworking", "hiptown"].includes(d.space)) { me = null; return; }
+  // Aucune messagerie pour ce compte : on efface celle du compte précédent (accueil, pastille).
+  // Sans cela, l'aperçu d'un client par l'admin général montrait les messages de l'admin.
+  const noMessaging = () => {
+    me = null;
+    lastUnread = 0;
+    setAppBadge(waitingVisits);
+    document.querySelectorAll('#tiles-grid .tile[data-id="messages"] .tile-badge, #tiles-grid .tile[data-id="msgteam"] .tile-badge')
+      .forEach(b => b.remove());
+    document.dispatchEvent(new CustomEvent("hiptown-messages", { detail: [] }));
+  };
+  if (!d.uid || !["salle", "coworking", "hiptown"].includes(d.space)) return noMessaging();
   // Aperçu d'un compte client par l'admin général : pas de messagerie (elle écrirait au nom du client)
-  if (d.preview && d.preview.readOnly) { me = null; return; }
+  if (d.preview && d.preview.readOnly) return noMessaging();
   const c = d.contact || {};
   me = {
     uid: d.uid,
@@ -649,7 +762,10 @@ document.addEventListener("hiptown-dashboard", e => {
 });
 
 onAuthStateChanged(auth, user => {
-  if (!user) { stopAll(); me = null; setAppBadge(0); }
+  if (!user) {
+    stopAll(); me = null; setAppBadge(0);
+    document.dispatchEvent(new CustomEvent("hiptown-messages", { detail: [] }));
+  }
 });
 
 // Déconnexion : cet appareil ne reçoit plus les notifications de CE compte.
@@ -688,7 +804,19 @@ document.addEventListener("hiptown-tile-action", e => {
   openMessagerie();
 });
 
-$("msg-inbox-list").addEventListener("click", e => {
+$("msg-inbox-list").addEventListener("click", async e => {
+  if (e.target.closest("#msg-new-open")) {
+    e.target.closest("#msg-new-open").disabled = true;
+    await loadClients();
+    renderInbox();
+    $("msg-new-client")?.focus();
+    return;
+  }
+  if (e.target.closest("#msg-new-go")) {
+    const uid = $("msg-new-client")?.value;
+    if (uid) startConversation(uid);
+    return;
+  }
   const btn = e.target.closest("[data-kind]");
   if (btn) openThread({ kind: btn.dataset.kind, id: btn.dataset.id });
 });

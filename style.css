@@ -1521,6 +1521,10 @@ button.agenda-item:hover { background: #fff4a2; }
 .msg-section { font-size: 11px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 2px 0; }
 .msg-section:first-child { margin-top: 0; }
 .msg-empty { color: var(--text-pale); font-size: 13px; text-align: center; padding: 20px 12px; }
+.msg-new { display: flex; gap: 8px; }
+.msg-new-select { flex: 1; min-width: 0; border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; font: inherit; font-size: 14px; background: var(--white); color: inherit; }
+.msg-new-btn { background: var(--white); color: var(--navy); border: 1.5px dashed var(--navy); border-radius: var(--radius-md); padding: 10px 14px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.msg-new-btn:disabled { opacity: 0.5; cursor: default; }
 .msg-conv { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; cursor: pointer; font: inherit; color: inherit; }
 .msg-conv:hover { border-color: var(--navy); }
 .msg-conv.unread { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--yellow); }
