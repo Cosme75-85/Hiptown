@@ -20,7 +20,7 @@
 // ═══════════════════════════════════════════════════════
 
 import { auth } from "./firebase-config.js";
-import { renderOccupancy } from "./occupation.js";
+import { renderOccupancy, canSeeOccupancy } from "./occupation.js";
 
 const BASE_URL = PORTAIL.reservationUrl;
 const SHOWN_AT_FIRST = 3; // au-delà, bouton « Voir les autres »
@@ -97,6 +97,9 @@ function applyLabels() {
   }
   $("mes-resa-title").textContent = "📅 " + title;
   $("team-salles").hidden = !isTeam();
+  // Taux d'occupation : admins seulement (pas l'équipe de site)
+  $("occ-section").hidden = !canSeeOccupancy();
+  $("occ-title").textContent = canSeeOccupancy() ? "📈 Taux d'occupation des salles de réunion" : "🚪 Salles de réunion";
 }
 
 // ==================== CRÉDITS DU MOIS (COWORKERS) ====================
@@ -292,7 +295,7 @@ function openPage() {
   $("my-bookings-more").hidden = true;
   load();
   loadCredits();
-  if (isTeam()) renderOccupancy();
+  if (isTeam() && canSeeOccupancy()) renderOccupancy();
 }
 
 // Connexion : on retient l'espace ; arrivée par le lien bleu -> on ouvre directement la page

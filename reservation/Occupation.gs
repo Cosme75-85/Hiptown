@@ -18,7 +18,7 @@
  *    samedi et dimanche compris (le taux peut donc dépasser 100 % en théorie).
  * Le nombre de réservations d'un mois compte chaque réservation dans le mois où elle commence.
  *
- * Réservé à l'équipe Hiptown (comptes admin). Chaque salle a une ville (Gestion > Salles de réunion,
+ * Réservé aux admins (admin général et admins de ville ; l'équipe de site n'y a pas accès). Chaque salle a une ville (Gestion > Salles de réunion,
  * Bordeaux par défaut) : le portail fait un graphique par ville. Un admin de ville ou de site
  * ne reçoit que les salles de sa ville ; l'admin général les reçoit toutes.
  */
@@ -34,6 +34,8 @@ function getRoomOccupancy(idToken, months) {
   } catch (err) {
     return { success: false, message: err.message };
   }
+  // Admins seulement : admin général et admins de ville, pas l'équipe de site
+  if (profile.adminLevel === 'site') return { success: false, message: 'Réservé aux admins.' };
   const city = adminCity(profile);
   const count = Math.min(OCCUPANCY_MAX_MONTHS, Math.max(1, parseInt(months, 10) || OCCUPANCY_DEFAULT_MONTHS));
   const cache = CacheService.getScriptCache();

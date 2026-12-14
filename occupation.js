@@ -10,7 +10,8 @@
 //     carte sous « Ma semaine » et « Messages » (accueil-ordi.js) ; sur téléphone, au-dessus des cases.
 //  Calcul fait par l'outil de réservation (reservation/Occupation.gs) : heures réservées /
 //  heures possibles du lundi au vendredi (8 h - 18 h), samedi et dimanche comptant quand même.
-//  Le serveur ne répond qu'aux comptes de l'équipe, et seulement pour leur ville.
+//  Réservé aux admins : admin général et admins de ville (l'équipe de site ne le voit pas).
+//  Le serveur vérifie aussi le compte, et ne répond que pour la ville de l'admin.
 // ═══════════════════════════════════════════════════════
 
 import { call } from "./salles.js";
@@ -24,6 +25,10 @@ const SPLIT_COLORS = { internal: "#257de0", external: "#f47230" };
 const KIND_LABELS = { all: "Toutes", internal: "Internes", external: "Externes", split: "Interne et externe" };
 
 let state = { data: null, kind: "all", months: 12, selected: null, city: null, rooms: {} };
+let isAdmin = false; // admin général ou admin de ville (connu par l'évènement hiptown-dashboard)
+
+/** Le compte connecté peut-il voir le taux d'occupation ? (équipe Hiptown, sauf l'équipe de site) */
+export function canSeeOccupancy() { return isAdmin; }
 
 function escapeHtml(text) {
   return String(text ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -413,12 +418,15 @@ function renderPreview() {
 document.addEventListener("hiptown-dashboard", e => {
   const d = e.detail || {};
   const card = previewCard();
-  // Équipe Hiptown seulement (pas dans l'aperçu d'un compte client)
-  if (d.space !== "hiptown" || d.preview) { if (card) card.hidden = true; preview.token++; return; }
+  // Admins seulement : équipe Hiptown hors équipe de site (son périmètre a une liste de sites),
+  // et jamais dans l'aperçu d'un compte client
+  isAdmin = d.space === "hiptown" && !d.preview && !(d.scope && Array.isArray(d.scope.siteIds));
+  if (!isAdmin) { if (card) card.hidden = true; preview.token++; return; }
   preview.loadedAt = 0;
   loadPreview();
 });
 document.addEventListener("hiptown-signed-out", () => {
+  isAdmin = false;
   preview = { token: preview.token + 1, loadedAt: 0, data: null };
   state = { data: null, kind: "all", months: 12, selected: null, city: null, rooms: {} };
   const card = $("occ-preview");

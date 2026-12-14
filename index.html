@@ -1398,16 +1398,19 @@
     <!-- Équipe Hiptown : taux d'occupation (sa ville, toutes pour l'admin général) et gestion des salles (occupation.js, salles.js) -->
     <div id="team-salles" hidden>
       <div class="team-salles-head">
-        <h3 class="team-salles-h3">📈 Taux d'occupation des salles de réunion</h3>
+        <h3 class="team-salles-h3" id="occ-title">📈 Taux d'occupation des salles de réunion</h3>
         <button type="button" class="direct-btn team-salles-manage" id="open-salles-admin">🚪 Gérer les salles</button>
       </div>
+      <!-- Taux d'occupation : admins seulement (admin général et admins de ville), pas l'équipe de site -->
+      <div id="occ-section">
       <p class="profile-help" style="margin:0 0 10px;">
         Heures réservées sur les heures possibles du lundi au vendredi (8 h - 18 h) ; les réservations du samedi
         et du dimanche comptent quand même. Internes : coworkers et clients Hiptown (crédits) et réunions ajoutées
         à la main dans l'agenda. Externes : clients salle de réunion (demandes validées). Les demandes en attente
-        ne comptent pas. Visible uniquement par l'équipe Hiptown.
+        ne comptent pas. Visible uniquement par les admins (admin général et admins de ville).
       </p>
       <div id="occ-box"></div>
+      </div>
       <h3 class="team-salles-h3" style="margin-top:24px;">📅 Réservations à venir</h3>
     </div>
     <div class="rc-mine my-bookings" id="my-bookings">
