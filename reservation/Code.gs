@@ -196,11 +196,7 @@ function doPost(e) {
     }
     // Nouvelle demande de compte sur le portail : email + notification à l'équipe (voir Messagerie.gs)
     if (body.action === 'notifyAccountRequest') {
-      return jsonResponse(notifyAccountRequest(body.idToken));
-    }
-    // Commande de petit-déjeuner sur le portail : email à l'équipe + notification (voir Messagerie.gs)
-    if (body.action === 'notifyBreakfastOrder') {
-      return jsonResponse(notifyBreakfastOrder(body.idToken, body.payload));
+      return jsonResponse(notifyAccountRequest(body.idToken, body.payload));
     }
     // Accueil visiteurs (page publique, sans connexion) : email à l'entreprise du visiteur (voir Accueil.gs)
     if (body.action === 'notifyVisitor') {
@@ -657,6 +653,7 @@ function bookRoom(rawBooking, staff) {
         + (discount.reason ? ' (motif : ' + discount.reason + ')' : '')]);
     }
     if (staff) summary.push(['Réservé par', 'l\'équipe Hiptown (' + staff.email + ')']);
+    summary.unshift(['Demande faite le', parisDateTime(new Date())]);
 
     const event = cal.createEvent(PENDING_PREFIX + title, start, end, {
       description: summary.map(([label, value]) => label + ' : ' + value)
@@ -676,9 +673,11 @@ function bookRoom(rawBooking, staff) {
       sendApprovalEmail(space, event.getId(), summary);
       alertOwner({
         title: '📅 Demande de réservation — ' + space.name,
-        body: booking.firstName + ' ' + booking.lastName + (booking.company ? ' (' + booking.company + ')' : '')
-          + ' · ' + (booking.isMultiDay ? 'du ' + booking.dateString + ' au ' + booking.endDateString : booking.dateString)
-          + ', ' + booking.startHour + 'h-' + booking.endHour + 'h',
+        // Résumé (140 caractères au plus sur le téléphone) : le détail complet est dans l'email
+        body: booking.firstName + ' ' + booking.lastName + ' (' + booking.company + ') · '
+          + (booking.isMultiDay ? booking.dateString + ' → ' + booking.endDateString : booking.dateString)
+          + ' ' + booking.startHour + 'h-' + booking.endHour + 'h · ' + booking.numberOfPeople + ' pers.'
+          + ' · demandé le ' + summary[0][1],
         tag: 'booking-' + event.getId()
       });
       return {

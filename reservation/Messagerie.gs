@@ -5,8 +5,7 @@
 //      message d'un client  → l'équipe Hiptown de sa ville (ex. bordeaux@hiptown.com) + TEAM_COPY_EMAILS
 //      réponse de l'équipe  → le client, à l'adresse de sa fiche du portail
 //  - par notification (téléphone, ordinateur), pour toutes les discussions, à chaque appareil
-//    qui les a acceptées (Firebase Cloud Messaging ; voir « Notifications » plus bas) ;
-//    le propriétaire du site (alertOwner) est prévenu de tous les messages.
+//    qui les a acceptées (Firebase Cloud Messaging ; voir « Notifications » plus bas).
 // Le message est relu dans Firestore avec le jeton de la personne qui a écrit : on ne peut
 // prévenir que pour un message qu'on a soi-même envoyé et qu'on a le droit de lire.
 
@@ -50,23 +49,10 @@ function notifyNewMessage(idToken, raw) {
     cache.put(doneKey, '1', 21600); // 6 h, le maximum du cache
 
     if (isChannel) {
-      pushSafely(() => {
-        const told = pushChannelMessage(channelId, msg, uid) || [];
-        alertOwner({
-          title: '💬 Discussion ' + ({ team: 'équipe', villes: 'entre villes', site: 'coworkers', company: 'entreprise' }[channelId.split('-')[0]] || '')
-            + (msg.authorName ? ' · ' + cleanText(msg.authorName, 60) : ''),
-          body: msg.text, tag: channelId, url: './#messagerie'
-        }, told.concat(uid));
-      });
+      pushSafely(() => pushChannelMessage(channelId, msg, uid));
     } else if (msg.from === 'client' && convId === uid) {
       emailTeamAboutMessage(conv, msg);
-      pushSafely(() => {
-        const told = pushToTeam(conv, msg) || [];
-        alertOwner({
-          title: '💬 ' + (cleanText(conv.clientName, 60) || 'Un client') + (conv.clientCompany ? ' (' + cleanText(conv.clientCompany, 60) + ')' : ''),
-          body: msg.text, tag: 'conv-' + uid, url: './#messagerie'
-        }, told);
-      });
+      pushSafely(() => pushToTeam(conv, msg));
     } else if (msg.from === 'team') {
       // Adresse du client lue sur sa fiche (les règles ne la montrent qu'à l'équipe qui le gère)
       const client = readFirestoreDoc('users/' + encodeURIComponent(convId), idToken);
@@ -76,11 +62,6 @@ function notifyNewMessage(idToken, raw) {
         title: '💬 Équipe Hiptown' + (msg.authorName ? ' · ' + cleanText(msg.authorName, 60) : ''),
         body: msg.text, tag: 'conv-' + convId
       }));
-      alertOwner({
-        title: '💬 Réponse de l\'équipe' + (msg.authorName ? ' · ' + cleanText(msg.authorName, 60) : '')
-          + ' à ' + (cleanText(conv.clientName, 60) || 'un client'),
-        body: msg.text, tag: 'conv-' + convId, url: './#messagerie'
-      }, [uid]);
     } else {
       return { success: false, message: 'Message inconnu.' };
     }
@@ -141,11 +122,14 @@ function emailClientAboutReply(client, conv, msg) {
 //  - par email : l'équipe de la ville du compte (ex. marseille@hiptown.com) + TEAM_COPY_EMAILS ;
 //  - par notification : les admins qui gèrent ce compte (même périmètre que pushToTeam).
 // Les comptes « salle de réunion » se valident seuls après vérification de leur e-mail :
-// l'équipe est prévenue pour information ; seul le propriétaire (alertOwner) a une notification.
+// l'équipe est prévenue pour information ; le propriétaire du site (alertOwner) l'est toujours.
+// Un visiteur qui a choisi un créneau sur la page publique avant de s'inscrire l'envoie avec
+// l'inscription (intent) : l'email dit alors « création de compte avec demande de réservation »
+// et donne tout le détail du créneau (la demande elle-même part après vérification de l'e-mail).
 // La fiche est relue avec le jeton du nouveau compte : on ne peut prévenir que pour soi-même,
 // pour un compte encore en attente, et une seule fois par 6 heures.
 
-function notifyAccountRequest(idToken) {
+function notifyAccountRequest(idToken, raw) {
   try {
     const uid = tokenUid(idToken);
     if (!uid) return { success: false, message: 'Session expirée, merci de vous reconnecter au portail.' };
@@ -165,20 +149,35 @@ function notifyAccountRequest(idToken) {
     const kind = isMeetingRoom ? 'Réserver une salle de réunion' : 'Client Hiptown (coworking)';
     const site = profile.siteId ? String(profile.siteId).toUpperCase() : '';
     const city = profile.site ? String(profile.site).charAt(0).toUpperCase() + String(profile.site).slice(1) : '';
-    const details = [
+    const wish = isMeetingRoom ? accountBookingIntent(raw && raw.intent) : null;
+    const nature = wish ? 'Création de compte avec demande de réservation' : 'Création de compte seule';
+    const requestedAt = parisDateTime(new Date());
+    const tableHtml = rows => '<table style="font-size:14px;margin:12px 0;">' + rows.filter(r => r[1])
+      .map(r => '<tr><td style="color:#64748b;padding:2px 12px 2px 0;">' + r[0] + '</td><td><b>'
+        + escapeHtml(r[1]) + '</b></td></tr>').join('') + '</table>';
+    const details = tableHtml([
+      ['Nature', nature], ['Demande faite le', requestedAt],
       ['Nom', name], ['Entreprise', company], ['E-mail', cleanText(profile.email, 120)],
       ['Type de compte', kind], ['Ville', city], ['Site', site]
-    ].filter(r => r[1]).map(r => '<tr><td style="color:#64748b;padding:2px 12px 2px 0;">' + r[0] + '</td><td><b>'
-      + escapeHtml(r[1]) + '</b></td></tr>').join('');
+    ]);
 
     MailApp.sendEmail({
       to: teamRecipients({ city: profile.site }),
-      subject: (isMeetingRoom ? '🔑 Nouveau compte salle de réunion — ' : '🔑 Demande de compte à valider — ')
+      subject: (wish ? '🔑📅 Nouveau compte + demande de réservation — '
+        : isMeetingRoom ? '🔑 Nouveau compte salle de réunion — ' : '🔑 Demande de compte à valider — ')
         + name + (company ? ' (' + company + ')' : ''),
       htmlBody: '<p>' + (isMeetingRoom
-        ? 'Un nouveau compte « salle de réunion » vient d\'être créé sur le portail.'
+        ? 'Un nouveau compte « salle de réunion » vient d\'être créé sur le portail'
+          + (wish ? ', <b>avec une demande de réservation</b>.' : ' (création de compte seule, sans réservation).')
         : 'Une nouvelle demande de compte attend votre validation sur le portail.') + '</p>'
-        + '<table style="font-size:14px;margin:12px 0;">' + details + '</table>'
+        + details
+        + (wish
+          ? '<p><b>Réservation demandée</b></p>' + tableHtml(wish.rows)
+            + '<p style="color:#64748b;font-size:13px;">La demande de réservation elle-même vous arrivera (email '
+            + '« Nouvelle demande de réservation », avec Approuver / Refuser) quand le client aura vérifié son '
+            + 'e-mail et cliqué sur Envoyer. S\'il ne le fait pas, rien n\'est bloqué dans l\'agenda : '
+            + 'pensez à le relancer.</p>'
+          : '')
         + (isMeetingRoom
           ? '<p style="color:#64748b;font-size:13px;">Pour information : ce compte se validera tout seul dès que le client '
             + 'aura cliqué sur le lien de vérification reçu par e-mail. Vous pouvez aussi le valider à la main.</p>'
@@ -190,8 +189,10 @@ function notifyAccountRequest(idToken) {
     });
 
     const accountNote = {
-      title: '🔑 ' + (isMeetingRoom ? 'Nouveau compte salle de réunion' : 'Demande de compte à valider'),
-      body: name + (company ? ' (' + company + ')' : '') + (site ? ' · ' + site : ''),
+      title: wish ? '🔑📅 Nouveau compte + demande de réservation'
+        : isMeetingRoom ? '🔑 Nouveau compte (sans réservation)' : '🔑 Demande de compte à valider',
+      body: name + (company ? ' (' + company + ')' : '') + (site ? ' · ' + site : '')
+        + (wish ? ' · ' + wish.short : '') + ' · le ' + requestedAt,
       tag: 'account-' + uid, url: './'
     };
     if (isMeetingRoom) alertOwner(accountNote);
@@ -215,51 +216,57 @@ function notifyAccountRequest(idToken) {
   }
 }
 
-// ==================== COMMANDES DE PETIT-DÉJEUNER ====================
-// Juste après une commande (breakfast.js), le portail demande ici de prévenir l'équipe de la ville
-// du client (email + TEAM_COPY_EMAILS) et le propriétaire du site (alertOwner).
-// La commande est relue avec le jeton du client : on ne peut prévenir que pour sa propre commande.
+/** Date et heure à Paris, ex. « lundi 14/12/2026 à 13h46 ». */
+function parisDateTime(date) {
+  const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const dayIndex = Number(Utilities.formatDate(date, 'Europe/Paris', 'u')) % 7; // 1 = lundi … 7 = dimanche
+  return days[dayIndex] + ' ' + Utilities.formatDate(date, 'Europe/Paris', "dd/MM/yyyy 'à' HH'h'mm");
+}
 
-function notifyBreakfastOrder(idToken, raw) {
-  try {
-    const uid = tokenUid(idToken);
-    if (!uid) return { success: false, message: 'Session expirée, merci de vous reconnecter au portail.' };
-    const orderId = String((raw && raw.orderId) || '');
-    if (!/^[A-Za-z0-9]{1,64}$/.test(orderId)) return { success: false, message: 'Commande inconnue.' };
+/**
+ * Créneau choisi sur la page publique avant l'inscription (resa-salle.js, envoyé par auth.js) :
+ * { rows: [[libellé, valeur]], short } ou null. Texte venu du navigateur : nettoyé, affiché seulement.
+ */
+function accountBookingIntent(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(raw.date || '') ? raw.date : '';
+  if (!date) return null;
+  const endDate = /^\d{4}-\d{2}-\d{2}$/.test(raw.endDate || '') && raw.endDate !== date ? raw.endDate : '';
+  const hour = v => (/^\d{1,2}$/.test(String(v || '')) ? Number(v) : null);
+  const start = hour(raw.start);
+  const end = hour(raw.end);
+  const space = /^[A-Za-z0-9_-]{1,60}$/.test(raw.space || '') ? findSpace(raw.space) : null;
+  const room = (space && space.name) || cleanText(raw.name, 80) || 'Salle non précisée';
+  const frDate = d => d.split('-').reverse().join('/');
+  const when = endDate ? 'du ' + frDate(date) + ' au ' + frDate(endDate) : frDate(date);
+  const hours = start !== null && end !== null ? start + 'h - ' + end + 'h' + (endDate ? ' (chaque jour)' : '') : '';
+  const people = /^\d{1,3}$/.test(String(raw.people || '')) ? String(raw.people) : '';
+  const qty = /^\d$/.test(String(raw.qty || '')) && Number(raw.qty) > 1 ? String(raw.qty) : '';
+  return {
+    rows: [
+      ['Salle', room], [endDate ? 'Dates' : 'Date', when], ['Horaire', hours],
+      ['Créneau affiché', cleanText(raw.slot, 120)], ['Nombre de personnes', people],
+      ['Postes', qty], ['Prix affiché', cleanText(raw.price, 20)]
+    ],
+    short: room + ', ' + when + (hours ? ' ' + hours.replace(' - ', '-') : '')
+  };
+}
 
-    const cache = CacheService.getScriptCache();
-    const doneKey = 'breakfast:' + orderId;
-    if (cache.get(doneKey)) return { success: true, alreadySent: true };
-    const order = readFirestoreDoc('breakfastOrders/' + orderId, idToken);
-    if (!order || order.uid !== uid) return { success: false, message: 'Commande inconnue.' };
-    cache.put(doneKey, '1', 21600);
-
-    const profile = readFirestoreDoc('users/' + encodeURIComponent(uid), idToken) || {};
-    const name = cleanText(order.name, 120) || cleanText(order.email, 120) || 'Un client';
-    const company = cleanText(order.companyName, 120);
-    const people = Number(order.people) || 0;
-    const rows = [
-      ['Client', name], ['Entreprise', company], ['E-mail', cleanText(order.email, 120)],
-      ['Date', cleanText(order.date, 20)], ['Personnes', String(people)],
-      ['Prix', (Number(order.price) || 0) + ' €']
-    ].filter(r => r[1]).map(r => '<tr><td style="color:#64748b;padding:2px 12px 2px 0;">' + r[0] + '</td><td><b>'
-      + escapeHtml(r[1]) + '</b></td></tr>').join('');
-    MailApp.sendEmail({
-      to: teamRecipients({ city: profile.site }),
-      subject: '🥐 Petit-déjeuner — ' + name + (company ? ' (' + company + ')' : '') + ' — ' + cleanText(order.date, 20),
-      htmlBody: '<p>Nouvelle commande de petit-déjeuner depuis le portail.</p>'
-        + '<table style="font-size:14px;margin:12px 0;">' + rows + '</table>'
-    });
-    alertOwner({
-      title: '🥐 Petit-déjeuner commandé',
-      body: name + (company ? ' (' + company + ')' : '') + ' · ' + cleanText(order.date, 20) + ' · ' + people + ' pers.',
-      tag: 'breakfast-' + orderId
-    }, [uid]);
-    return { success: true };
-  } catch (err) {
-    Logger.log('⚠️ Commande de petit-déjeuner non signalée : ' + err.message);
-    return { success: false, message: err.message };
-  }
+/**
+ * Notification au propriétaire du site (compte du portail de OWNER_EMAIL) : création de compte
+ * et demande de réservation de salle. skipUids : comptes déjà prévenus (pas de doublon).
+ * Ne fait jamais échouer l'appel.
+ */
+function alertOwner(note, skipUids) {
+  if (typeof OWNER_ALERTS === 'undefined' || !OWNER_ALERTS || !OWNER_EMAIL) return;
+  pushSafely(() => {
+    const token = serviceAccountToken();
+    if (!token) return;
+    const skip = skipUids || [];
+    const uids = usersWhere(token, 'email', normalizeEmail(OWNER_EMAIL))
+      .map(u => u.uid).filter(uid => skip.indexOf(uid) === -1);
+    pushToUsers(uids, Object.assign({ tag: 'owner', url: './' }, note), token);
+  });
 }
 
 // ==================== NOTIFICATIONS (FIREBASE CLOUD MESSAGING) ====================
@@ -378,7 +385,6 @@ function pushToTeam(conv, msg) {
     title: '💬 ' + name + (company ? ' (' + company + ')' : ''),
     body: msg.text, tag: 'conv-' + msg.authorUid
   }, token);
-  return admins.map(a => a.uid); // comptes prévenus (alertOwner ne les prévient pas deux fois)
 }
 
 /** Discussion de groupe : l'équipe de la ville, les équipes de deux villes, les collègues
@@ -413,27 +419,9 @@ function pushChannelMessage(channelId, msg, authorUid) {
     } catch (err) { /* nom facultatif */ }
     title = '💬 ' + (cleanText(companyName, 60) || 'Mon entreprise');
   }
-  uids = uids.filter(u => u !== authorUid);
-  pushToUsers(uids, {
+  pushToUsers(uids.filter(u => u !== authorUid), {
     title: title + (author ? ' · ' + author : ''), body: msg.text, tag: channelId
   }, token);
-  return uids; // comptes prévenus (alertOwner ne les prévient pas deux fois)
-}
-
-/**
- * Notification au propriétaire du site (compte du portail de OWNER_EMAIL), pour toute interaction.
- * skipUids : comptes déjà prévenus de la même chose (pas de doublon). Ne fait jamais échouer l'appel.
- */
-function alertOwner(note, skipUids) {
-  if (typeof OWNER_ALERTS === 'undefined' || !OWNER_ALERTS || !OWNER_EMAIL) return;
-  pushSafely(() => {
-    const token = serviceAccountToken();
-    if (!token) return;
-    const skip = skipUids || [];
-    const uids = usersWhere(token, 'email', normalizeEmail(OWNER_EMAIL))
-      .map(u => u.uid).filter(uid => skip.indexOf(uid) === -1);
-    pushToUsers(uids, Object.assign({ tag: 'owner', url: './' }, note), token);
-  });
 }
 
 /** Envoie la notification à tous les appareils des comptes ; oublie les appareils qui n'existent plus. */

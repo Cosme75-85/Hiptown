@@ -79,10 +79,25 @@ async function notifyAccountRequest(user) {
     await fetch(PORTAIL.reservationUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" }, // évite une requête préalable (CORS)
-      body: JSON.stringify({ action: "notifyAccountRequest", idToken })
+      body: JSON.stringify({ action: "notifyAccountRequest", idToken, payload: { intent: bookingIntent() } })
     });
   } catch (err) {
     console.error("Équipe non prévenue de la demande de compte", err);
+  }
+}
+
+/**
+ * Créneau choisi sur la page publique des salles avant l'inscription (resa-salle.js), ou null :
+ * l'email à l'équipe dit alors « création de compte avec demande de réservation » et en donne le détail.
+ */
+function bookingIntent() {
+  try {
+    const i = window.hiptownResaIntent ? window.hiptownResaIntent() : null;
+    if (!i || !i.date) return null;
+    const { space, date, endDate, start, end, people, qty, name, slot, price } = i;
+    return { space, date, endDate, start, end, people, qty, name, slot, price };
+  } catch (err) {
+    return null;
   }
 }
 

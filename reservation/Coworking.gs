@@ -1193,11 +1193,6 @@ function notifyTeamMeals(kind, user, space, title, booking, start, end, quote, o
   } catch (err) {
     Logger.log('⚠️ Email repas à l\'équipe non envoyé : ' + err.message);
   }
-  alertOwner({
-    title: (kind === 'Annulation' ? '❌ ' : '📅 ') + 'Coworking — ' + kind + ' — ' + space.name,
-    body: (user.company ? user.company + ' · ' : '') + (user.firstName + ' ' + user.lastName).trim() + ' · ' + when,
-    tag: 'coworking-' + space.id + '-' + start.getTime()
-  }, [user.uid]);
   return null;
 }
 

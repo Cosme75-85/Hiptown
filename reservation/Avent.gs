@@ -360,11 +360,6 @@ function openAdventDay(idToken, raw) {
       record.d[day] = adventEntryText({ p: ADVENT_LOST.id, t: Date.now() });
       Object.assign(record, { n: player.name, e: player.email, c: player.company, ci: player.companyId, r: player.role });
       props.setProperty(adventUserKey(player.uid), JSON.stringify(record));
-      alertOwner({
-        title: '🎁 Avent : case du ' + day + ' ouverte',
-        body: [player.name, player.company].filter(Boolean).join(' · ') + ' · perdu',
-        tag: 'avent-' + player.uid
-      }, [player.uid]);
       return { success: true, prize: adventLostView(day) };
     }
     const text = adventEntryText({ p: prize ? prize.id : '', t: Date.now() });
@@ -391,11 +386,6 @@ function openAdventDay(idToken, raw) {
   if (prize && prize.kind === 'gift' && prize.quantity > 0) {
     try { emailTeamAboutAdventGift(player, day, prize); } catch (err) { console.error('Avent : e-mail équipe', err); }
   }
-  alertOwner({
-    title: '🎁 Avent : case du ' + day + ' ouverte',
-    body: [player.name, player.company].filter(Boolean).join(' · ') + ' · ' + (prize ? prize.label : 'plus de lot ce jour-là'),
-    tag: 'avent-' + player.uid
-  }, [player.uid]);
   return { success: true, prize: view };
 }
 

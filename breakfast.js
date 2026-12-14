@@ -78,7 +78,7 @@ form?.addEventListener("submit", async (e) => {
 
   try {
     // 1) Enregistrement dans Firestore (toujours, sert de trace fiable)
-    const orderRef = await addDoc(collection(db, "breakfastOrders"), {
+    await addDoc(collection(db, "breakfastOrders"), {
       uid: context.uid,
       email: context.email,
       name: context.name,
@@ -90,10 +90,7 @@ form?.addEventListener("submit", async (e) => {
       createdAt: serverTimestamp()
     });
 
-    // 2) Prévient l'équipe et le propriétaire du site (reservation/Messagerie.gs), sans bloquer la commande
-    notifyBreakfastOrder(orderRef.id);
-
-    // 3) Tentative d'ajout au calendrier via Google Apps Script (si configuré)
+    // 2) Tentative d'ajout au calendrier via Google Apps Script (si configuré)
     if (CALENDAR_WEBHOOK_URL) {
       try {
         await fetch(CALENDAR_WEBHOOK_URL, {
@@ -123,18 +120,3 @@ form?.addEventListener("submit", async (e) => {
     errorBox.hidden = false;
   }
 });
-
-/** Demande au script de réservation de prévenir l'équipe de la commande. N'échoue jamais. */
-async function notifyBreakfastOrder(orderId) {
-  if (typeof PORTAIL === "undefined" || !PORTAIL.reservationUrl || !auth.currentUser) return;
-  try {
-    const idToken = await auth.currentUser.getIdToken();
-    await fetch(PORTAIL.reservationUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" }, // évite une requête préalable (CORS)
-      body: JSON.stringify({ action: "notifyBreakfastOrder", idToken, payload: { orderId } })
-    });
-  } catch (err) {
-    console.error("Équipe non prévenue de la commande de petit-déjeuner", err);
-  }
-}
