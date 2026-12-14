@@ -46,6 +46,7 @@ const PORTAIL = {
     paris: {
       name: "Paris",
       code: "IFPA",
+      image: "fonds/villes/paris.jpg",
       sites: {
         ifpa01: "IFPA01",
         ifpa02: "IFPA02",
@@ -57,6 +58,7 @@ const PORTAIL = {
     lyon: {
       name: "Lyon",
       code: "ARLY",
+      image: "fonds/villes/lyon.jpg",
       sites: {
         arly01: "ARLY01",
         arly02: "ARLY02",
@@ -68,6 +70,7 @@ const PORTAIL = {
     marseille: {
       name: "Marseille",
       code: "PAMA",
+      image: "fonds/villes/marseille.jpg",
       // Noms et adresses à compléter (PAMA02 = coworking)
       sites: {
         pama01: "PAMA01",
@@ -99,6 +102,7 @@ const PORTAIL = {
     lille: {
       name: "Lille",
       code: "HFLI",
+      image: "fonds/villes/lille.jpg",
       sites: {
         hfli01: "HFLI01",
         hfli02: "HFLI02",
