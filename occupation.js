@@ -367,6 +367,7 @@ function previewCard() {
 }
 
 async function loadPreview() {
+  if (!isAdmin) return;
   const card = previewCard();
   if (!card) return;
   if (Date.now() - preview.loadedAt < 60000 && preview.data) return renderPreview();
@@ -387,6 +388,7 @@ async function loadPreview() {
 }
 
 function renderPreview() {
+  if (!isAdmin) return;
   const card = previewCard();
   const data = preview.data;
   if (!card || !data) return;
@@ -417,11 +419,16 @@ function renderPreview() {
 
 document.addEventListener("hiptown-dashboard", e => {
   const d = e.detail || {};
-  const card = previewCard();
   // Admins seulement : équipe Hiptown hors équipe de site (son périmètre a une liste de sites),
   // et jamais dans l'aperçu d'un compte client
   isAdmin = d.space === "hiptown" && !d.preview && !(d.scope && Array.isArray(d.scope.siteIds));
-  if (!isAdmin) { if (card) card.hidden = true; preview.token++; return; }
+  if (!isAdmin) {
+    // Client, équipe de site ou aperçu d'un compte client : la carte est retirée de la page
+    preview.token++;
+    $("occ-preview")?.remove();
+    return;
+  }
+  previewCard();
   preview.loadedAt = 0;
   loadPreview();
 });
@@ -429,8 +436,7 @@ document.addEventListener("hiptown-signed-out", () => {
   isAdmin = false;
   preview = { token: preview.token + 1, loadedAt: 0, data: null };
   state = { data: null, kind: "all", months: 12, selected: null, city: null, rooms: {} };
-  const card = $("occ-preview");
-  if (card) { card.hidden = true; card.innerHTML = ""; }
+  $("occ-preview")?.remove();
 });
 
 if (wideHome.addEventListener) wideHome.addEventListener("change", () => {

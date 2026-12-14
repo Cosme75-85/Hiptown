@@ -2214,7 +2214,8 @@ body.av-noscroll { overflow: hidden; }
 .occ-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .occ-chip.active { border-color: #1E1847; box-shadow: inset 0 0 0 1px #1E1847; font-weight: 600; background: #f5f3ff; }
 
-/* Aperçu sur l'accueil de l'équipe (occupation.js) */
+/* Aperçu sur l'accueil de l'équipe (occupation.js). Masqué = jamais affiché (clients, équipe de site) */
+.occ-preview[hidden], #team-salles[hidden], #occ-section[hidden] { display: none !important; }
 /* Ordinateur : carte de l'accueil, comme « Ma semaine » et « Messages » (home-d-card) */
 .occ-preview.occ-preview-in-home { display: flex; margin: 0 0 18px; min-height: 0; gap: 10px; padding: 18px 20px; border: 1.5px solid var(--border); border-radius: var(--radius-lg); }
 .occ-preview.occ-preview-in-home:hover { border-color: var(--yellow); }
