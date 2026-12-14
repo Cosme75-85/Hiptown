@@ -100,6 +100,11 @@ const CITY_TEAM_EMAIL_DOMAIN = 'hiptown.com';
 const TEAM_COPY_EMAILS = ['cc@hiptown.com'];
 // Contact général : affiché dans « Mes prochaines réservations », reçoit les emails de test (Tests.gs)
 const OWNER_EMAIL = 'cc@hiptown.com';
+// Notification (téléphone, ordinateur) au compte du portail de OWNER_EMAIL à chaque interaction
+// avec le site : inscription, demande ou réservation de salle, modification, annulation, message,
+// visiteur à l'accueil, petit-déjeuner, lot de l'Avent (voir alertOwner dans Messagerie.gs).
+// Il faut avoir accepté les notifications du portail sur l'appareil. false pour les couper.
+const OWNER_ALERTS = true;
 
 // Fichier Drive joint à l'email de confirmation (plan d'accès au bâtiment)
 const ACCESS_PLAN_FILE_ID = '103mmvdLZYGekCjWOXS0FrXej2YtfAgNH';

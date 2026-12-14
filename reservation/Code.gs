@@ -198,6 +198,10 @@ function doPost(e) {
     if (body.action === 'notifyAccountRequest') {
       return jsonResponse(notifyAccountRequest(body.idToken));
     }
+    // Commande de petit-déjeuner sur le portail : email à l'équipe + notification (voir Messagerie.gs)
+    if (body.action === 'notifyBreakfastOrder') {
+      return jsonResponse(notifyBreakfastOrder(body.idToken, body.payload));
+    }
     // Accueil visiteurs (page publique, sans connexion) : email à l'entreprise du visiteur (voir Accueil.gs)
     if (body.action === 'notifyVisitor') {
       return jsonResponse(notifyVisitor(body.payload));
@@ -670,6 +674,13 @@ function bookRoom(rawBooking, staff) {
       created = event;
     } else {
       sendApprovalEmail(space, event.getId(), summary);
+      alertOwner({
+        title: '📅 Demande de réservation — ' + space.name,
+        body: booking.firstName + ' ' + booking.lastName + (booking.company ? ' (' + booking.company + ')' : '')
+          + ' · ' + (booking.isMultiDay ? 'du ' + booking.dateString + ' au ' + booking.endDateString : booking.dateString)
+          + ', ' + booking.startHour + 'h-' + booking.endHour + 'h',
+        tag: 'booking-' + event.getId()
+      });
       return {
         success: true,
         message: 'Demande envoyée ! ' + space.name + ' est provisoirement bloqué en attente de validation.'

@@ -99,6 +99,7 @@ function notifyVisitor(raw) {
       });
     }
     pushSafely(() => notifyPortalVisit(token, companyId, card, person, visitor, note));
+    alertOwner({ title: '🔔 Accueil : ' + visitor, body: 'Visite pour ' + forWho + (note ? ' · ' + note : ''), tag: 'accueil-' + companyId });
     return { success: true };
   } catch (err) {
     console.error('notifyVisitor', err);
@@ -285,6 +286,7 @@ function notifyTeamContact(raw) {
     const uids = usersWhere(token, 'role', 'admin')
       .filter(u => normalizeEmail(u.email) === contact.email).map(u => u.uid);
     announceVisit(token, uids, 'hiptown', contact.name, visitor, note);
+    alertOwner({ title: '🔔 Accueil : ' + visitor, body: 'Visite pour ' + contact.name + ' (Hiptown)' + (note ? ' · ' + note : ''), tag: 'accueil-hiptown' }, uids);
   });
   return { success: true };
 }
