@@ -599,7 +599,8 @@
       // En tête : bandeau marine de la ville (nom, nombre de sites, Contacts, Suivi des sites, Gérer).
       holder.insertAdjacentHTML("beforeend",
         '<div class="sites-city" data-city="' + esc(cityId) + '">' +
-          '<div class="sites-hero">' +
+          '<div class="sites-hero' + (city.image ? ' has-img' : '') + '">' +
+            (city.image ? '<img class="sites-hero-img" src="' + esc(city.image) + '" alt="" loading="lazy">' : '') +
             '<h3 class="sites-city-title">' + esc(city.name) + '</h3>' +
             '<p class="sites-hero-count"></p>' +
             '<div class="sites-hero-actions">' +

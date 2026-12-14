@@ -2489,3 +2489,14 @@ body.fond-sombre .sites-hero { box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
   #step-hiptown-espaces .sites-hero .sites-city-title { font-size: 36px; }
   #sites-by-city .sites-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
 }
+/* Affiche de la ville (PORTAIL.cities[...].image) à la place des immeubles */
+.sites-hero.has-img::after { content: none; }
+.sites-hero.has-img { padding-right: 120px; }
+.sites-hero-img {
+  position: absolute; top: 14px; right: 16px; width: 88px; aspect-ratio: 236 / 330; object-fit: cover;
+  border-radius: 10px; transform: rotate(4deg); box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+}
+@media (min-width: 900px) {
+  .sites-hero.has-img { padding-right: 200px; }
+  .sites-hero-img { top: 50%; right: 40px; width: 100px; transform: translateY(-50%) rotate(4deg); }
+}
