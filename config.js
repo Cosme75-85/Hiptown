@@ -31,6 +31,7 @@ const PORTAIL = {
     bordeaux: {
       name: "Bordeaux",
       code: "NABO",
+      image: "fonds/villes/bordeaux.jpg",   // affiche dans le bandeau de la page Sites
       sites: {
         nabo02: "NABO02 — Place de la Bourse CCI Tetris",
         nabo03: "NABO03 — Ferrere",
