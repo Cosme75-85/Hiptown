@@ -80,14 +80,29 @@ function renderManage() {
 function renderManageInner() {
   const box = document.getElementById("sites-manage");
   if (!box) return;
+  document.querySelectorAll(".sites-hero-manage").forEach(b => b.remove());
   if (!canEdit(shownCity)) { box.hidden = true; box.innerHTML = ""; draft = null; return; }
-  box.hidden = false;
   const cityName = PORTAIL.cities[shownCity].name;
   if (!draft) {
-    box.innerHTML = `<button type="button" class="direct-btn" id="sites-manage-open">✏️ Ajouter ou retirer des sites (${escapeHtml(cityName)})</button>`;
-    box.querySelector("#sites-manage-open").addEventListener("click", openEditor);
+    // Bouton « Gérer » dans le bandeau de la ville affichée ; le formulaire s'ouvre sous la liste
+    box.hidden = true; box.innerHTML = "";
+    const actions = document.querySelector(`#sites-by-city .sites-city[data-city="${shownCity}"] .sites-hero-actions`);
+    if (actions) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sites-hero-btn sites-hero-manage";
+      btn.id = "sites-manage-open";
+      btn.title = `Ajouter ou retirer des sites (${cityName})`;
+      btn.textContent = "✏️ Gérer les sites";
+      btn.addEventListener("click", () => {
+        openEditor();
+        document.getElementById("sites-manage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      actions.appendChild(btn);
+    }
     return;
   }
+  box.hidden = false;
   const code = PORTAIL.cities[shownCity].code || "";
   box.innerHTML = `
     <div class="sites-editor">

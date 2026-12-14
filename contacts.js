@@ -121,10 +121,12 @@ function tileHtml(count) {
     <span class="contacts-tile-title">📇 Contacts</span>`;
 }
 
-/** Page Sites : une case en première place de la grille de chaque ville visible. */
+/** Page Sites : un bouton « Contacts » dans le bandeau de chaque ville visible. */
 function drawTiles() {
   document.querySelectorAll("#sites-by-city .sites-city").forEach(group => {
     const city = group.dataset.city;
+    // Bouton citron dans le bandeau de la ville (sinon en tête de la grille)
+    const actions = group.querySelector(".sites-hero-actions");
     const grid = group.querySelector(".sites-grid");
     let tile = group.querySelector(".contacts-tile");
     if (!canRead(city)) { tile?.remove(); return; }
@@ -133,8 +135,8 @@ function drawTiles() {
       tile.type = "button";
       tile.className = "contacts-tile";
       tile.addEventListener("click", () => openContacts(city, null, document.getElementById("step-hiptown-espaces")));
-      grid.prepend(tile);
-      group.querySelector(":scope > .profile-help")?.remove();   // « Aucun site pour l'instant. »
+      (actions || grid).prepend(tile);
+      if (!actions) group.querySelector(":scope > .profile-help")?.remove();   // « Aucun site pour l'instant. »
     }
     tile.innerHTML = tileHtml(countOf(city, null));
   });
