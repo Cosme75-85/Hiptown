@@ -10,8 +10,9 @@
 //  Le serveur (reservation/MesReservations.gs) vérifie le compte.
 //  Coworking : « Modifier ou annuler » ouvre la tuile de réservation.
 //  Salle de réunion : modification ou annulation par email à l'équipe.
-//  Équipe Hiptown (Admin) : page « Réservations » avec toutes les réservations
-//  clients de toutes les salles (serveur : getAllUpcomingBookings).
+//  Équipe Hiptown (Admin) : page « Salle de réunion » : taux d'occupation des salles
+//  (occupation.js), bouton « Gérer les salles », puis toutes les réservations clients
+//  de toutes les salles (serveur : getAllUpcomingBookings).
 //  Coworkers : page « Réservations de l'entreprise », celles de tous les comptes de
 //  leur entreprise (passées des derniers mois et à venir), avec qui a réservé ; chacun
 //  peut les modifier ou les annuler. En dessous, crédits du mois et détail des réunions
@@ -19,6 +20,7 @@
 // ═══════════════════════════════════════════════════════
 
 import { auth } from "./firebase-config.js";
+import { renderOccupancy } from "./occupation.js";
 
 const BASE_URL = PORTAIL.reservationUrl;
 const SHOWN_AT_FIRST = 3; // au-delà, bouton « Voir les autres »
@@ -85,7 +87,7 @@ function shownAtFirst() { return isTeam() ? TEAM_SHOWN_AT_FIRST : SHOWN_AT_FIRST
  * clients), « Réservations de l'entreprise » pour un coworker, sinon « Mes réservations ».
  */
 function applyLabels() {
-  const [title, desc] = isTeam() ? ["Réservations", "Toutes les réservations clients"]
+  const [title, desc] = isTeam() ? ["Salle de réunion", "Occupation, réservations et salles"]
     : isCoworker() ? ["Réservations de l'entreprise", "Passées et à venir"]
     : ["Mes réservations", "Ce mois-ci et à venir"];
   const tile = $("salles-mine");
@@ -94,6 +96,7 @@ function applyLabels() {
     tile.querySelector(".tile-desc").textContent = desc;
   }
   $("mes-resa-title").textContent = "📅 " + title;
+  $("team-salles").hidden = !isTeam();
 }
 
 // ==================== CRÉDITS DU MOIS (COWORKERS) ====================
@@ -289,6 +292,7 @@ function openPage() {
   $("my-bookings-more").hidden = true;
   load();
   loadCredits();
+  if (isTeam()) renderOccupancy();
 }
 
 // Connexion : on retient l'espace ; arrivée par le lien bleu -> on ouvre directement la page

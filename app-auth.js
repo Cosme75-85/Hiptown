@@ -483,7 +483,7 @@ onGestionButton("open-gestion-entreprises", stepCompanies, renderCompaniesPanel)
 // Comptes visibles par l'admin, proposés dans le champ email des réductions
 onGestionButton("open-gestion-reductions", stepReductions, async () =>
   renderDiscountsPanel(await listAllUsers(adminScope()).catch(() => [])));
-onGestionButton("open-gestion-salles", stepGestionSalles, renderRoomsPanel);
+onGestionButton("open-salles-admin", stepGestionSalles, renderRoomsPanel); // page « Salle de réunion » de l'équipe
 onGestionButton("open-gestion-services", stepGestionServices, renderServicesPanel);
 onGestionButton("open-gestion-devis", stepGestionDevis, renderManualQuotePanel);
 // Remise à zéro des compteurs : admin général seulement (règles Firestore et Stats.gs)
@@ -500,7 +500,10 @@ onGestionButton("open-gestion-accueil", stepGestionAccueil, async () => {
 });
 onGestionButton("open-gestion-stats", stepGestionStats, () => renderStatsPanel(adminScope(), myAdminLevel() === "general"));
 document.getElementById("back-from-admin")?.addEventListener("click", openGestionMenu);
-document.getElementById("back-from-gestion-salles")?.addEventListener("click", openGestionMenu);
+document.getElementById("back-from-gestion-salles")?.addEventListener("click", () => {
+  hideAllAuth(); // retour à la page « Salle de réunion » (taux d'occupation et réservations)
+  if (window.openTileAction) window.openTileAction("mesresa");
+});
 document.getElementById("back-from-gestion-services")?.addEventListener("click", openGestionMenu);
 document.getElementById("back-from-gestion-devis")?.addEventListener("click", openGestionMenu);
 document.getElementById("back-from-gestion-stats")?.addEventListener("click", openGestionMenu);

@@ -12,7 +12,6 @@ import {
   collection, query, where, getDocs, doc, setDoc, deleteDoc, increment, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { call } from "./salles.js";
-import { renderOccupancy } from "./occupation.js";
 
 const $ = id => document.getElementById(id);
 
@@ -94,7 +93,7 @@ export async function renderStatsPanel(scope, canReset) {
   panel = { scope, canReset, accounts: [] };
   $("stats-reset").hidden = !canReset;
   showMessage("");
-  await Promise.all([refreshAccounts(), refreshBooking(), renderOccupancy()]);
+  await Promise.all([refreshAccounts(), refreshBooking()]);
 }
 
 // ── Clics par compte client ──
