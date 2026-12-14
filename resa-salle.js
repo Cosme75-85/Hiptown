@@ -52,6 +52,8 @@ function intentFromUrl() {
 }
 
 let intent = intentFromUrl() || readIntent();
+// Lu par auth.js à l'inscription : l'équipe sait si le compte arrive avec une demande de réservation
+window.hiptownResaIntent = () => intent;
 
 /** Rappel du créneau sur l'inscription et sur l'écran « vérifiez votre e-mail ». */
 function showIntentBanners() {
