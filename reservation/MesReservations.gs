@@ -78,7 +78,12 @@ function getMyUpcomingBookings(idToken, viewAsUid) {
     return { success: true, bookings: bookings, contactEmail: OWNER_EMAIL };
   }
 
-  // Sinon (clients salle de réunion) : demandes retrouvées dans les agendas par l'email du compte
+  // Sinon (clients salle de réunion) : demandes retrouvées dans les agendas par l'email du compte,
+  // seulement s'il a été vérifié (sinon ce pourrait être l'adresse de quelqu'un d'autre)
+  if (!account.emailVerified) {
+    if (account.role !== 'salle') return { success: true, bookings: [], contactEmail: OWNER_EMAIL };
+    return { success: false, message: 'Vérifiez d\'abord votre adresse e-mail (lien reçu à l\'inscription) pour voir vos réservations.' };
+  }
   try {
     getAllSpaces().forEach(space => {
       listMyEvents(space, account, monthStart, to).forEach(ev => {
@@ -114,11 +119,12 @@ function manualRecordsFor(account, idToken, from, to) {
 /**
  * Agenda de l'équipe Hiptown : toutes les réunions à venir de toutes les salles
  * (demandes en attente, confirmées, coworking et événements ajoutés à la main),
- * sur les 3 prochains mois. Réservé aux comptes Hiptown (admin).
+ * sur les 3 prochains mois. Réservé aux comptes Hiptown (admin), limité à la ville de l'admin.
  */
 function getAllUpcomingBookings(idToken) {
+  let city;
   try {
-    getAdminProfile(idToken); // lève « Réservé à l'équipe Hiptown » sinon
+    city = adminCity(getAdminProfile(idToken)); // lève « Réservé à l'équipe Hiptown » sinon
   } catch (err) {
     return { success: false, message: err.message };
   }
@@ -126,7 +132,8 @@ function getAllUpcomingBookings(idToken) {
   const to = new Date(now.getTime() + 92 * DAY_MS);
   const bookings = [];
   try {
-    getAllSpaces().forEach(space => {
+    // L'équipe d'une ville ne voit que les salles de sa ville (l'admin général, toutes)
+    getAllSpaces().filter(space => !city || cityOf(space) === city).forEach(space => {
       listAllEvents(space, now, to).forEach(ev => {
         const b = bookingFromEvent(space, ev, now);
         if (!b) return;
@@ -305,14 +312,17 @@ function getPortalAccount(idToken) {
   }
   const email = tokenEmail(idToken);
   if (!email) throw new Error('Adresse email manquante sur votre compte. Contactez l\'équipe Hiptown.');
-  return { uid: uid, email: email, role: profile.role || '', companyId: profile.companyId ? String(profile.companyId) : '' };
+  return { uid: uid, email: email, emailVerified: tokenEmailVerified(idToken), role: profile.role || '',
+    companyId: profile.companyId ? String(profile.companyId) : '' };
 }
 
 /** Comme getPortalAccount, pour le compte regardé en aperçu par l'admin général (Coworking.gs). */
 function getPreviewedAccount(idToken, viewAsUid) {
   const target = previewedProfile(idToken, viewAsUid);
   const p = target.profile;
-  return { uid: target.uid, email: String(p.email).toLowerCase(), role: p.role || '', companyId: p.companyId ? String(p.companyId) : '' };
+  // Aperçu de l'admin général : il voit ce que verrait le compte une fois son e-mail vérifié
+  return { uid: target.uid, email: String(p.email).toLowerCase(), emailVerified: true, role: p.role || '',
+    companyId: p.companyId ? String(p.companyId) : '' };
 }
 
 /** Email écrit dans le jeton (vérifié par Firestore dans getPortalAccount), en minuscules. */
@@ -325,6 +335,22 @@ function tokenEmail(idToken) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= MAX_TEXT_LENGTH ? email : '';
   } catch (err) {
     return '';
+  }
+}
+
+/**
+ * L'e-mail du jeton a-t-il été vérifié par Firebase (lien cliqué) ? Les demandes des clients salle
+ * de réunion sont retrouvées par leur e-mail : sans vérification, n'importe qui pourrait s'inscrire
+ * avec l'adresse d'un autre et voir ses réservations.
+ */
+function tokenEmailVerified(idToken) {
+  try {
+    const part = idToken.split('.')[1];
+    const padded = part + '==='.slice((part.length + 3) % 4);
+    const payload = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(padded)).getDataAsString());
+    return payload.email_verified === true;
+  } catch (err) {
+    return false;
   }
 }
 

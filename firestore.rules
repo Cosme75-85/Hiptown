@@ -68,7 +68,7 @@ service cloud.firestore {
       return isAdmin() && myLevel() == 'city'
         && before.site == mySite()
         && before.get('role', null) != 'admin' && after.get('role', null) != 'admin'
-        && after.site is string && after.site.size() <= 40
+        && isCityId(after.site)
         && isOptionalText(after, 'siteId', 40)
         && after.get('adminLevel', null) == null
         && after.get('siteIds', []).size() == 0;
@@ -78,6 +78,12 @@ service cloud.firestore {
       return isSignedIn()
         && myProfile().role == r
         && myProfile().status == 'approved';
+    }
+
+    // Identifiant de ville (« bordeaux », « aix-en-provence ») : jamais une adresse e-mail ni une
+    // liste, car l'outil de réservation en fait l'adresse de l'équipe (<ville>@hiptown.com)
+    function isCityId(v) {
+      return v is string && v.matches('^[a-z0-9-]{1,40}$');
     }
 
     // Texte facultatif d'au plus max caractères
@@ -130,7 +136,8 @@ service cloud.firestore {
             && !request.resource.data.keys().hasAny(['extraTiles', 'hiddenTiles', 'photo', 'nickname'])
             && request.resource.data.email is string
             && request.resource.data.email.lower() == request.auth.token.email.lower()
-            && isShortText(request.resource.data, 'site', 40)
+            && (!('site' in request.resource.data) || request.resource.data.site == null
+                || isCityId(request.resource.data.site))
             && isOptionalText(request.resource.data, 'siteId', 40)
             && !request.resource.data.keys().hasAny(['adminLevel', 'siteIds']));
 
@@ -218,8 +225,22 @@ service cloud.firestore {
     //    avec le nom officiel, sa ville et son site, masquée ; ensuite, un salarié ne change que le logo,
     //    le choix d'apparaître sur la page (visible), les personnes et le code d'accès (locked) ;
     //  - case ajoutée à la main (id « m-… ») : l'équipe de la ville l'ajoute, la modifie, la retire.
+    // Case affichée sur la page publique : ajoutée par l'équipe, ou entreprise qui a choisi d'apparaître
+    function isPublicAccueilCard(data) {
+      return data.manual == true || data.visible == true;
+    }
+
     match /accueil/{id} {
-      allow read: if true;
+      // Page publique (sans connexion) : seulement les cases affichées. Une entreprise masquée
+      // n'est lue que par ses salariés et par l'équipe de sa ville (la liste des clients n'est pas publique).
+      // Une case qui n'existe pas encore peut être « lue » (création de la case par l'entreprise).
+      allow get: if resource == null
+        || isCompanyMember(id)
+        || isPublicAccueilCard(resource.data)
+        || canManageAccueilCity(resource.data.city);
+      // La page publique demande les cases d'une ville avec manual == true, puis avec visible == true
+      allow list: if isPublicAccueilCard(resource.data)
+        || canManageAccueilCity(resource.data.city);
       allow create: if isValidAccueilCard(request.resource.data)
         && (canManageAccueilCity(request.resource.data.city)
             || (isCompanyMember(id)
@@ -315,8 +336,12 @@ service cloud.firestore {
     }
 
     match /communications/{id} {
-      allow read: if isSignedIn() && myProfile().status == 'approved'
-        && (isSuperAdmin() || resource.data.city == mySite());
+      // Chacun ne lit que les communications de sa ville destinées à son type de compte
+      // (audience : hiptown = équipe, coworking, salle) ; l'admin général les lit toutes.
+      allow read: if isSuperAdmin()
+        || (isAdmin() && resource.data.city == mySite())
+        || (isClientAccount() && resource.data.city == mySite()
+            && myProfile().role in resource.data.audience);
       allow create: if canManageAccueilCity(request.resource.data.city)
         && isValidCommunication(id, request.resource.data);
       allow update: if canManageAccueilCity(resource.data.city)

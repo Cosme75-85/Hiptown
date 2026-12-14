@@ -122,15 +122,29 @@ function reopeningDate(space) {
 
 // ==================== GESTION DEPUIS LE PORTAIL (équipe Hiptown) ====================
 
+/**
+ * Ville gérée par le compte Hiptown du jeton : null pour l'admin général (toutes les villes),
+ * sinon sa ville. L'équipe d'une ville ne voit et ne modifie que les salles de sa ville.
+ */
+function roomAdminCity(idToken) {
+  return adminCity(getAdminProfile(idToken));
+}
+
+/** Message d'erreur si la salle n'est pas dans la ville gérée (null pour l'admin général). */
+function otherCityRoomError(space, city) {
+  return city && cityOf(space) !== city ? 'Cette salle n\'est pas dans votre ville.' : '';
+}
+
 /** Liste complète pour l'écran de gestion (agendas et motifs compris). */
 function getRoomsAdmin(idToken) {
+  let city;
   try {
-    getDiscountAdmin(idToken);
+    city = roomAdminCity(idToken);
   } catch (err) {
     return { success: false, message: err.message };
   }
   const today = toDateString(startOfToday());
-  const rooms = getAllSpaces().map(s => Object.assign({}, s, {
+  const rooms = getAllSpaces().filter(s => !otherCityRoomError(s, city)).map(s => Object.assign({}, s, {
     closures: (s.closures || []).filter(c => c.end >= today),
     city: cityOf(s),
     hasOwnThanks: !!THANKS.bySpace[s.id]
@@ -142,13 +156,28 @@ function getRoomsAdmin(idToken) {
 
 /** Ajoute (sans id) ou modifie (avec id) une salle. */
 function saveRoom(idToken, raw) {
+  let city;
   try {
-    getDiscountAdmin(idToken);
+    city = roomAdminCity(idToken);
   } catch (err) {
     return { success: false, message: err.message };
   }
   const cleaned = cleanRoom(raw);
   if (cleaned.error) return { success: false, message: cleaned.error };
+  // L'équipe d'une ville ne crée ni ne déplace de salle hors de sa ville
+  if (city) {
+    if (cleaned.city && cleaned.city !== city) return { success: false, message: 'Vous ne gérez que les salles de votre ville.' };
+    if (!raw.id) cleaned.city = city;
+  }
+  // Agenda existant : seulement l'admin général, et seulement un agenda de groupe (jamais un agenda
+  // personnel du compte Google qui fait tourner l'outil, qui s'afficherait dans le portail)
+  const wantedCalendar = raw.id ? '' : String(raw.calendarId || '').trim();
+  if (wantedCalendar) {
+    if (city) return { success: false, message: 'Seul l\'admin général peut rattacher un agenda existant : laissez le champ vide pour en créer un.' };
+    if (!/^[A-Za-z0-9._-]{1,200}@group\.calendar\.google\.com$/.test(wantedCalendar)) {
+      return { success: false, message: 'Seuls les agendas de groupe (…@group.calendar.google.com) peuvent être rattachés à une salle.' };
+    }
+  }
 
   const lock = LockService.getScriptLock();
   try {
@@ -164,12 +193,13 @@ function saveRoom(idToken, raw) {
     const index = raw.id ? spaces.findIndex(s => s.id === raw.id) : -1;
     if (raw.id) {
       if (index === -1) return { success: false, message: 'Salle introuvable : elle a peut-être été supprimée.' };
+      if (otherCityRoomError(spaces[index], city)) return { success: false, message: otherCityRoomError(spaces[index], city) };
       previousClosures = spaces[index].closures || [];
       // L'agenda ne change pas : les réservations déjà faites y restent rattachées
       space = Object.assign({}, spaces[index], cleaned);
       spaces[index] = space;
     } else {
-      const calendarId = String(raw.calendarId || '').trim();
+      const calendarId = wantedCalendar;
       let calendar;
       try {
         calendar = calendarId ? CalendarApp.getCalendarById(calendarId) : CalendarApp.createCalendar(cleaned.name + ' — réservations Hiptown');
@@ -205,8 +235,9 @@ function saveRoom(idToken, raw) {
 
 /** Retire une salle (plus proposée, réservations conservées) ou la remet en ligne. */
 function setRoomArchived(idToken, raw) {
+  let city;
   try {
-    getDiscountAdmin(idToken);
+    city = roomAdminCity(idToken);
   } catch (err) {
     return { success: false, message: err.message };
   }
@@ -222,6 +253,7 @@ function setRoomArchived(idToken, raw) {
     const spaces = getAllSpaces().slice();
     const index = spaces.findIndex(s => s.id === (raw && raw.id));
     if (index === -1) return { success: false, message: 'Salle introuvable.' };
+    if (otherCityRoomError(spaces[index], city)) return { success: false, message: otherCityRoomError(spaces[index], city) };
     const space = Object.assign({}, spaces[index], { archived: archived });
     if (!archived) delete space.archived;
     spaces[index] = space;
