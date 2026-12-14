@@ -574,6 +574,7 @@
   // Une rubrique par ville et une carte par site, d'après PORTAIL.cities (config.js) :
   // pour ajouter un site (IFPA01, ARLY01...), il suffit de l'ajouter dans config.js.
   // Reconstruite aussi quand les sites enregistrés par les admins de ville arrivent (sites.js).
+  var SUIVI_SITES_URL = "https://docs.google.com/spreadsheets/d/1kSqZlOv1uvlL-8Q4PtGjqLOTz0-_iMezAPrrHnNjOr4/edit?gid=2091960551#gid=2091960551";
   window.rebuildSitesPage = function buildSitesPage() {
     var holder = document.getElementById("sites-by-city");
     var filter = document.getElementById("sites-city-filter");
@@ -582,22 +583,40 @@
     var keepCity = activeBtn ? activeBtn.getAttribute("data-city") : null;
     holder.innerHTML = ""; filter.innerHTML = "";
     var esc = function (t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
-    Object.keys(PORTAIL.cities || {}).forEach(function (cityId) {
+    // Une couleur par ville (pastille du bouton de ville)
+    var COLORS = ["#e6c800", "#3cc4ad", "#8b7be0", "#5b9cf0", "#f08a5d", "#e66a9f"];
+    var addresses = PORTAIL.siteAddresses || {};
+    Object.keys(PORTAIL.cities || {}).forEach(function (cityId, i) {
       var city = PORTAIL.cities[cityId];
       var ids = Object.keys(city.sites || {});
-      // Une ville sans site garde sa rubrique (vide) : son admin peut y ajouter le premier site
+      var color = COLORS[i % COLORS.length];
+      // Une ville sans site garde sa rubrique (vide) : son admin peut y ajouter le premier site.
+      // En tête : bandeau marine de la ville (nom, nombre de sites, Contacts, Suivi des sites, Gérer).
       holder.insertAdjacentHTML("beforeend",
         '<div class="sites-city" data-city="' + esc(cityId) + '">' +
-          '<h3 class="sites-city-title">' + esc(city.name) + '</h3>' +
+          '<div class="sites-hero">' +
+            '<h3 class="sites-city-title">' + esc(city.name) + '</h3>' +
+            '<p class="sites-hero-count"></p>' +
+            '<div class="sites-hero-actions">' +
+              '<a class="sites-hero-btn" href="' + SUIVI_SITES_URL + '" target="_blank" rel="noopener">📊 Suivi des sites</a>' +
+            '</div>' +
+          '</div>' +
           (ids.length ? '' : '<p class="profile-help">Aucun site pour l\'instant.</p>') +
           '<div class="sites-grid">' + ids.map(function (id) {
             var parts = city.sites[id].split(" — ");
-            return '<div class="site-card" data-site="' + esc(id) + '"><div class="site-code">' + esc(parts[0]) +
-              '</div><div class="site-name">' + esc(parts.slice(1).join(" — ")) + '</div></div>';
+            var code = parts[0];
+            var name = parts.slice(1).join(" — ");
+            var sub = [code, addresses[id]].filter(Boolean).join(" · ");
+            return '<button type="button" class="site-card" data-site="' + esc(id) + '">' +
+              '<span class="site-num">' + esc(code.slice(-2)) + '</span>' +
+              '<span class="site-text"><span class="site-code">' + esc(name || code) + '</span>' +
+              '<span class="site-name">' + esc(name ? sub : (addresses[id] || "")) + '</span></span>' +
+              '<span class="site-chev" aria-hidden="true">›</span></button>';
           }).join("") + '</div>' +
         '</div>');
       filter.insertAdjacentHTML("beforeend",
-        '<button type="button" class="sites-city-btn" data-city="' + esc(cityId) + '">' + esc(city.name) + '</button>');
+        '<button type="button" class="sites-city-btn" data-city="' + esc(cityId) + '">' +
+          '<i style="background:' + color + '"></i>' + esc(city.name) + ' <small>' + ids.length + '</small></button>');
     });
     if (keepCity && holder.querySelector('.sites-city[data-city="' + keepCity + '"]')) window.showSitesCity(keepCity);
   };
@@ -611,6 +630,11 @@
     });
     document.querySelectorAll("#sites-city-filter .sites-city-btn").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-city") === cityId);
+    });
+    // Nombre de sites visibles par le compte (l'équipe d'un site n'en voit qu'une partie)
+    document.querySelectorAll("#step-hiptown-espaces .sites-city").forEach(function (g) {
+      var n = g.querySelectorAll(".site-card:not([hidden])").length;
+      g.querySelector(".sites-hero-count").textContent = n + (n > 1 ? " sites" : " site");
     });
     // Bouton « Gérer les sites » de la ville affichée (sites.js)
     document.dispatchEvent(new CustomEvent("hiptown-sites-city", { detail: cityId }));

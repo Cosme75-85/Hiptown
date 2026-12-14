@@ -2386,3 +2386,75 @@ body.fond-sombre .outils-vide { color: rgba(255,255,255,0.8); }
 @media (min-width: 900px) {
   #step-hiptown-outils .outils-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
 }
+
+/* ── Page « Sites » : boutons de ville, bandeau marine de la ville, liste des sites ── */
+@media (min-width: 900px) {
+  body.nav-on .container:has(> #step-hiptown-espaces:not([hidden])) { max-width: 1080px; padding: 28px 32px 48px; }
+}
+#step-hiptown-espaces .sites-city-filter { gap: 8px; margin-bottom: 16px; }
+#step-hiptown-espaces .sites-city-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 14px; padding: 8px 14px; border: 0;
+  box-shadow: 0 1px 4px rgba(30,24,71,0.08);
+}
+#step-hiptown-espaces .sites-city-btn[hidden] { display: none; }
+.sites-city-btn i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.sites-city-btn small { font-size: 13px; font-weight: 600; color: var(--text-pale); }
+#step-hiptown-espaces .sites-city-btn.active { background: var(--navy); color: #fff; }
+.sites-city-btn.active small { color: var(--yellow); }
+
+.sites-hero {
+  position: relative; overflow: hidden; margin-bottom: 14px;
+  background: var(--navy); border-radius: 24px; padding: 22px; color: #fff;
+}
+.sites-hero::after {
+  content: "🏙️"; position: absolute; right: -6px; bottom: -18px;
+  font-size: 110px; line-height: 1; opacity: 0.22; pointer-events: none;
+}
+#step-hiptown-espaces .sites-hero .sites-city-title { font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--yellow); margin: 0; }
+.sites-hero-count { margin: 4px 0 14px; font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.85); }
+.sites-hero-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+.sites-hero-btn, #step-hiptown-espaces .sites-hero .contacts-tile {
+  display: inline-flex; align-items: center; gap: 6px; position: static;
+  font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer;
+  color: #fff; background: rgba(255,255,255,0.12); border: 0; border-radius: 999px; padding: 9px 14px; min-height: 0;
+  transition: background 0.15s;
+}
+.sites-hero-btn:hover { background: rgba(255,255,255,0.22); }
+.sites-hero-btn:focus-visible, #step-hiptown-espaces .sites-hero .contacts-tile:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+#step-hiptown-espaces .sites-hero .contacts-tile { background: var(--yellow); color: var(--navy); }
+#step-hiptown-espaces .sites-hero .contacts-tile:hover { transform: none; box-shadow: none; background: #fff06a; }
+#step-hiptown-espaces .sites-hero .contacts-tile-title { font-size: 14px; order: 1; }
+#step-hiptown-espaces .sites-hero .contacts-tile-badge {
+  position: static; order: 2; min-width: 0; background: var(--navy); color: var(--yellow); font-size: 12px; padding: 1px 8px;
+}
+
+#sites-by-city .sites-grid { grid-template-columns: 1fr; gap: 10px; }
+#sites-by-city .site-card {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  font: inherit; text-align: left; color: var(--navy);
+  background: var(--white); border: 0; border-radius: 20px; padding: 12px 16px;
+  box-shadow: 0 2px 12px rgba(30,24,71,0.06);
+}
+#sites-by-city .site-card[hidden] { display: none; }
+#sites-by-city .site-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,24,71,0.14); }
+#sites-by-city .site-card:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.site-num {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--yellow); color: var(--navy); font-weight: 800; font-size: 15px;
+}
+.site-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#sites-by-city .site-code { font-size: 16px; font-weight: 800; color: var(--navy); margin: 0; line-height: 1.25; }
+#sites-by-city .site-name { font-size: 13px; color: var(--text-soft); line-height: 1.3; }
+#sites-by-city .site-name:empty { display: none; }
+.site-chev { margin-left: auto; font-size: 24px; line-height: 1; color: var(--text-pale); }
+#sites-by-city .sites-city > .profile-help { margin: 4px 4px 12px; }
+body.fond-sombre #sites-by-city .sites-city > .profile-help { color: rgba(255,255,255,0.8); }
+body.fond-sombre .sites-hero { box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+@media (min-width: 900px) {
+  .sites-hero { padding: 30px; }
+  .sites-hero::after { right: 30px; bottom: -10px; font-size: 150px; opacity: 0.5; }
+  #step-hiptown-espaces .sites-hero .sites-city-title { font-size: 36px; }
+  #sites-by-city .sites-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+}
