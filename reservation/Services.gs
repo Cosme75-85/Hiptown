@@ -73,7 +73,11 @@ function cityOf(item) {
 
 /** Adresse de l'équipe Hiptown de la ville d'une salle (ex. bordeaux@hiptown.com), qui valide demandes et devis. */
 function cityTeamEmail(item) {
-  return cityOf(item) + '@' + CITY_TEAM_EMAIL_DOMAIN;
+  // La ville d'un compte vient de son inscription : seul un identifiant de ville simple
+  // (« bordeaux », « aix-en-provence ») est accepté, jamais une adresse (« x@y.com,z »)
+  // qui ajouterait des destinataires aux e-mails envoyés par Hiptown.
+  const city = cityOf(item);
+  return (/^[a-z0-9-]{1,40}$/.test(String(city)) ? city : DEFAULT_CITY) + '@' + CITY_TEAM_EMAIL_DOMAIN;
 }
 
 /** Destinataires des emails à l'équipe : la ville de la salle, plus les copies TEAM_COPY_EMAILS. */

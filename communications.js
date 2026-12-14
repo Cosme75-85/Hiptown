@@ -195,9 +195,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeCalMenu
 window.addEventListener("scroll", closeCalMenu, { passive: true });
 window.addEventListener("resize", closeCalMenu);
 
-/** Communications d'une ville, dans l'ordre choisi par l'équipe. */
-async function listCommunications(city) {
-  const snap = await getDocs(query(collection(db, "communications"), where("city", "==", city)));
+/**
+ * Communications d'une ville, dans l'ordre choisi par l'équipe. Un client (space « salle » ou
+ * « coworking ») ne demande que celles qui lui sont destinées : les règles Firestore refusent les autres.
+ */
+async function listCommunications(city, space = "hiptown") {
+  const filters = [where("city", "==", city)];
+  if (space !== "hiptown") filters.push(where("audience", "array-contains", space));
+  const snap = await getDocs(query(collection(db, "communications"), ...filters));
   return snap.docs.map(d => ({ id: d.id, ...d.data() }))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
@@ -301,7 +306,7 @@ track.addEventListener("scroll", () => {
 async function loadBanner() {
   if (!ctx || !bannerCity) { items = []; renderBanner(); return; }
   try {
-    const all = await listCommunications(bannerCity);
+    const all = await listCommunications(bannerCity, ctx.space);
     items = all.filter(c => visibleFor(c, ctx.space));
   } catch (err) {
     console.error("Communications non chargées", err);
