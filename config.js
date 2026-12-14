@@ -91,6 +91,7 @@ const PORTAIL = {
     rennes: {
       name: "Rennes",
       code: "BRRE",
+      image: "fonds/villes/rennes.jpg",
       sites: {
         brre01: "BRRE01",
         brre02: "BRRE02",
