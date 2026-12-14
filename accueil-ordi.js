@@ -4,11 +4,14 @@
 //  Au-dessus des cases de l'accueil, sur grand écran seulement (900 px et plus, voir style.css) :
 //   - « Bonjour Prénom » ;
 //   - « Ma semaine » : les réunions du lundi au vendredi de la semaine en cours
-//     (les siennes pour un client, toutes les salles pour l'équipe, comme « Mes réservations ») ;
+//     (les siennes pour un client, toutes les salles pour l'équipe, comme « Mes réservations »),
+//     avec en plus, si la personne l'a relié, son agenda Google (agenda-google.js) et un
+//     interrupteur « Réservations Hiptown / Tout mon agenda » ;
 //   - « Messages » : les trois dernières discussions (messagerie.js, évènement hiptown-messages).
 //  Sur téléphone, ce bloc est masqué et l'accueil ne change pas.
 
 import { auth } from "./firebase-config.js";
+import { googleAgendaAvailable, preloadGoogle, getPrefs, setPrefs, hasValidToken, connect, disconnect, listEvents } from "./agenda-google.js";
 
 const $ = id => document.getElementById(id);
 const MAX_PER_DAY = 3;
@@ -20,6 +23,11 @@ let bookingsError = "";
 let messages = [];
 let token = 0;
 let loadedAt = 0;   // évite deux chargements de suite (connexion + retour sur l'accueil)
+let gEvents = null;  // rendez-vous Google de la semaine (null = pas relié ou pas encore chargés)
+let gState = "";     // "" | "loading" | "expired" (un clic pour renouveler) | "error"
+let gToken = 0;
+
+const G_LOGO = '<svg class="home-d-glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1c4.1-3.8 6.5-9.5 6.5-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.8-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10l7.3-5.7z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
 
 function escapeHtml(text) {
   return String(text == null ? "" : text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -41,10 +49,17 @@ box.hidden = true;
 box.innerHTML = `
   <h1 class="home-d-hello" id="home-d-hello">Bonjour</h1>
   <div class="home-d-cols">
-    <button type="button" class="home-d-card" id="home-d-week" aria-label="Ouvrir les réservations">
-      <span class="home-d-card-title">Ma semaine</span>
+    <div class="home-d-card" id="home-d-week" role="button" tabindex="0" aria-label="Ouvrir les réservations">
+      <span class="home-d-card-head">
+        <span class="home-d-card-title">Ma semaine</span>
+        <span class="home-d-gswitch" id="home-d-gswitch" role="group" aria-label="Affichage de la semaine" hidden>
+          <button type="button" data-mode="hiptown">Réservations Hiptown</button>
+          <button type="button" data-mode="all">Tout mon agenda</button>
+        </span>
+      </span>
       <span class="home-d-week" id="home-d-days"></span>
-    </button>
+      <span class="home-d-gfoot" id="home-d-gfoot" hidden></span>
+    </div>
     <button type="button" class="home-d-card" id="home-d-msg" aria-label="Ouvrir la messagerie">
       <span class="home-d-card-title">Messages</span>
       <span class="home-d-msgs" id="home-d-msgs"></span>
@@ -57,7 +72,14 @@ function clickTile(ids) {
   const tile = ids.map(id => document.querySelector(`#tiles-grid .tile[data-id="${id}"]`)).find(Boolean);
   if (tile) tile.click();
 }
-$("home-d-week").addEventListener("click", () => clickTile(["salles", "mesresa", "resasalle", "resacowork"]));
+// La carte ouvre les réservations, sauf un clic sur l'interrupteur ou les boutons de l'agenda Google
+$("home-d-week").addEventListener("click", e => {
+  if (e.target.closest(".home-d-gswitch, .home-d-gfoot")) return;
+  clickTile(["salles", "mesresa", "resasalle", "resacowork"]);
+});
+$("home-d-week").addEventListener("keydown", e => {
+  if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.currentTarget.click(); }
+});
 $("home-d-msg").addEventListener("click", () => clickTile(["messages", "msgteam"]));
 
 // Actions rapides, dans cet ordre de préférence, parmi les cases du compte (les 4 premières présentes).
@@ -95,27 +117,132 @@ $("home-d-quick").addEventListener("click", e => {
 // Cases reconstruites (réglage de la ville arrivé, exceptions du compte) : actions mises à jour
 new MutationObserver(renderQuick).observe($("tiles-grid"), { childList: true });
 
-function renderWeek() {
-  const el = $("home-d-days");
-  if (bookings === null) { el.innerHTML = '<span class="home-d-empty">Chargement…</span>'; return; }
-  if (bookingsError) { el.innerHTML = `<span class="home-d-empty">${escapeHtml(bookingsError)}</span>`; return; }
+function weekStart() {
   const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (today.getDay() + 6) % 7);
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() - (today.getDay() + 6) % 7);
+}
+
+function uid() { return auth.currentUser ? auth.currentUser.uid : ""; }
+
+/** Affichage choisi : "all" (Hiptown + Google) seulement si l'agenda Google est relié. */
+function showGoogle() {
+  const u = uid();
+  if (!u || !googleAgendaAvailable()) return false;
+  const p = getPrefs(u);
+  return p.linked && p.mode !== "hiptown";
+}
+
+function renderWeek() {
+  renderGoogleBar();
+  const el = $("home-d-days");
+  const withGoogle = showGoogle() && Array.isArray(gEvents) && gEvents.length > 0;
+  if (bookings === null) { el.innerHTML = '<span class="home-d-empty">Chargement…</span>'; return; }
+  if (bookingsError && !withGoogle) { el.innerHTML = `<span class="home-d-empty">${escapeHtml(bookingsError)}</span>`; return; }
+  const today = new Date();
+  const monday = weekStart();
+  const google = withGoogle ? gEvents : [];
   let html = "";
   for (let i = 0; i < 5; i++) {
     const day = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
     const key = dayKey(day);
-    const list = bookings.filter(b => b.dateString <= key && (b.endDateString || b.dateString) >= key);
+    const inDay = b => b.dateString <= key && (b.endDateString || b.dateString) >= key;
+    const hip = bookings.filter(inDay);
+    const items = hip.map(b => ({
+      sortKey: String(b.startHour).padStart(2, "0") + ":00",
+      html: `<span class="home-d-meet" style="--c:${escapeHtml(b.color || "#67dfcb")}"><b>${escapeHtml(b.startHour)}h</b> ${escapeHtml(b.spaceName || "")}</span>`
+    }));
+    google.filter(inDay)
+      // Une réservation Hiptown déjà ajoutée à l'agenda Google n'apparaît qu'une fois
+      .filter(g => !hip.some(b => Number(b.startHour) === g.hour && b.spaceName && g.title.includes(b.spaceName)))
+      .forEach(g => items.push({
+        sortKey: g.hour < 0 ? "00:00" : g.sortKey.slice(-5),
+        html: `<span class="home-d-meet home-d-meet-g" title="${escapeHtml(g.title)}">${g.time ? `<b>${escapeHtml(g.time)}</b> ` : ""}${escapeHtml(g.title)}</span>`
+      }));
+    items.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
     const label = day.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
     html += `<span class="home-d-day${key === dayKey(today) ? " today" : ""}${key < dayKey(today) ? " past" : ""}">`
       + `<span class="home-d-dow">${escapeHtml(label.charAt(0).toUpperCase() + label.slice(1))} ${day.getDate()}</span>`
-      + list.slice(0, MAX_PER_DAY).map(b => `<span class="home-d-meet" style="--c:${escapeHtml(b.color || "#67dfcb")}">`
-        + `<b>${escapeHtml(b.startHour)}h</b> ${escapeHtml(b.spaceName || "")}</span>`).join("")
-      + (list.length > MAX_PER_DAY ? `<span class="home-d-more">+${list.length - MAX_PER_DAY}</span>` : "")
+      + items.slice(0, MAX_PER_DAY).map(it => it.html).join("")
+      + (items.length > MAX_PER_DAY ? `<span class="home-d-more">+${items.length - MAX_PER_DAY}</span>` : "")
       + "</span>";
   }
   el.innerHTML = html;
 }
+
+/** Interrupteur et ligne du bas de « Ma semaine » (connexion à l'agenda Google). */
+function renderGoogleBar() {
+  const sw = $("home-d-gswitch"), foot = $("home-d-gfoot");
+  const u = uid();
+  if (!u || !googleAgendaAvailable()) { sw.hidden = true; foot.hidden = true; return; }
+  const p = getPrefs(u);
+  sw.hidden = !p.linked;
+  sw.querySelectorAll("button").forEach(b => {
+    const on = b.dataset.mode === (p.mode === "hiptown" ? "hiptown" : "all");
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  let html;
+  if (!p.linked) {
+    html = `<button type="button" class="home-d-gbtn" data-g="connect">${G_LOGO}Connecter mon agenda Google</button>`
+      + `<span>pour voir aussi vos autres rendez-vous</span>`;
+  } else if (p.mode === "hiptown") {
+    html = `<span>${G_LOGO}Agenda Google relié${p.email ? " (" + escapeHtml(p.email) + ")" : ""}, masqué</span>`
+      + `<button type="button" class="home-d-glink" data-g="disconnect">Déconnecter</button>`;
+  } else {
+    const legend = `<span class="home-d-gkey"><i class="home-d-gdot"></i>Réservation Hiptown</span>`
+      + `<span class="home-d-gkey"><i class="home-d-gdot g"></i>Agenda Google</span>`;
+    const status = gState === "expired"
+      ? `<button type="button" class="home-d-gbtn" data-g="refresh">${G_LOGO}Afficher mon agenda Google</button>`
+      : gState === "loading" ? `<span>Chargement de l'agenda Google…</span>`
+      : gState === "error" ? `<span>Agenda Google indisponible pour le moment.</span>`
+      : (p.email ? `<span>${escapeHtml(p.email)}</span>` : "");
+    html = legend + status + `<button type="button" class="home-d-glink" data-g="disconnect">Déconnecter</button>`;
+  }
+  if (foot.innerHTML !== html) foot.innerHTML = html;
+  foot.hidden = false;
+}
+
+/** Rendez-vous Google de la semaine, si l'agenda est relié et la clé encore valable. */
+async function loadGoogle() {
+  const u = uid();
+  const mine = ++gToken;
+  if (!u || !googleAgendaAvailable() || !getPrefs(u).linked) { gEvents = null; gState = ""; renderWeek(); return; }
+  preloadGoogle().catch(() => {});  // prêt pour un clic sur « Afficher mon agenda Google »
+  if (!hasValidToken(u)) { gEvents = null; gState = "expired"; renderWeek(); return; }
+  gState = "loading"; renderWeek();
+  const monday = weekStart();
+  try {
+    const list = await listEvents(u, monday, new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 5));
+    if (mine !== gToken) return;
+    gEvents = list; gState = "";
+  } catch (err) {
+    if (mine !== gToken) return;
+    gEvents = null; gState = err.message === "expired" ? "expired" : "error";
+  }
+  renderWeek();
+}
+
+$("home-d-gswitch").addEventListener("click", e => {
+  const b = e.target.closest("button[data-mode]");
+  if (!b || !uid()) return;
+  setPrefs(uid(), { mode: b.dataset.mode });
+  renderWeek();
+});
+$("home-d-gfoot").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-g]");
+  const u = uid();
+  if (!b || !u) return;
+  if (b.dataset.g === "disconnect") { disconnect(u); gEvents = null; gState = ""; renderWeek(); return; }
+  try {
+    await connect(u, b.dataset.g === "connect");
+    if (b.dataset.g === "connect") setPrefs(u, { mode: "all" });
+  } catch (err) {
+    // Fenêtre fermée ou accès refusé : rien ne change
+    renderWeek();
+    return;
+  }
+  loadGoogle();
+});
 
 function renderMessages() {
   const el = $("home-d-msgs");
@@ -135,6 +262,7 @@ async function loadBookings() {
   const mine = ++token;
   bookings = null; bookingsError = "";
   renderWeek();
+  loadGoogle();
   try {
     if (!auth.currentUser) throw new Error("not signed in");
     const idToken = await auth.currentUser.getIdToken();
@@ -167,13 +295,14 @@ document.addEventListener("hiptown-dashboard", e => {
   // Les réunions ne se chargent que sur grand écran (le bloc est masqué sur téléphone)
   loadedAt = 0;
   if (wide.matches) loadBookings(); else { bookings = null; token++; }
+  if (googleAgendaAvailable()) preloadGoogle().catch(() => {});
 });
 document.addEventListener("hiptown-messages", e => {
   messages = Array.isArray(e.detail) ? e.detail : [];
   renderMessages();
 });
 document.addEventListener("hiptown-signed-out", () => {
-  token++; loadedAt = 0; space = null; bookings = null; messages = [];
+  token++; gToken++; loadedAt = 0; space = null; bookings = null; messages = []; gEvents = null; gState = "";
   box.hidden = true;
 });
 // Passage du téléphone (ou d'une fenêtre étroite) au grand écran : réunions chargées à ce moment
