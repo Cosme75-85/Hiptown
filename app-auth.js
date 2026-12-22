@@ -392,10 +392,8 @@ const accueilFiche = initAccueilFiche(() => ({ profile: session.profile, space: 
 function openProfile() {
   if (!session) return null;
   profilePage.open(isReadOnlyPreview() ? PREVIEW_READONLY_MESSAGE : undefined);
-  // Fiche de l'accueil visiteurs : pas en aperçu (elle s'enregistre au fil des modifications)
-  const fiche = document.getElementById("accueil-fiche");
-  if (isReadOnlyPreview()) { if (fiche) fiche.hidden = true; return null; }
-  return accueilFiche.open();
+  // Fiche de l'accueil visiteurs : en aperçu, affichée en lecture seule (rien ne s'enregistre)
+  return accueilFiche.open({ readOnly: isReadOnlyPreview() });
 }
 ["company-badge", "profile-link"].forEach(id => {
   document.getElementById(id)?.addEventListener("click", openProfile);
@@ -432,8 +430,10 @@ accueilBanner?.addEventListener("click", async () => {
   if (!opening || !fiche) return;
   await opening;
   // Pas encore affichée : « Ajouter » coche directement la case pour montrer les réglages
+  // (en aperçu, on montre les réglages sans rien cocher)
   const visible = document.getElementById("accueil-visible");
-  if (visible && !visible.checked) {
+  if (isReadOnlyPreview()) document.getElementById("accueil-details").hidden = false;
+  else if (visible && !visible.checked) {
     visible.checked = true;
     visible.dispatchEvent(new Event("change"));
   }

@@ -276,12 +276,26 @@ export function initAccueilFiche(getContext) {
     peopleBox.lastElementChild?.querySelector("input")?.focus();
   });
 
-  /** Affiche le bloc pour un salarié coworking, pré-rempli depuis Firestore. */
-  async function open() {
+  /** Lecture seule (aperçu d'un compte client par l'admin) : on voit tout, rien ne s'enregistre. */
+  function setReadOnly(readOnly) {
+    box.querySelectorAll("input, button, label.direct-btn").forEach(el => {
+      if (el.tagName === "LABEL") el.style.pointerEvents = readOnly ? "none" : "";
+      else el.disabled = readOnly;
+    });
+    saveBtn.hidden = readOnly;
+    if (deleteBtn) deleteBtn.hidden = readOnly;
+  }
+
+  /**
+   * Affiche le bloc pour un salarié coworking, pré-rempli depuis Firestore.
+   * @param {{readOnly?: boolean}} options  aperçu de l'admin : affiché tel que le client le voit, sans rien enregistrer
+   */
+  async function open({ readOnly = false } = {}) {
     const { profile, space, company } = getContext();
     companyId = space === "coworking" && company ? company.id : null;
     box.hidden = !companyId;
     if (!companyId) return;
+    setReadOnly(false);
     showMessage("", false);
     logo = "";
     emailInput.value = "";
@@ -295,7 +309,7 @@ export function initAccueilFiche(getContext) {
     renderDetails();
     renderPeople();
     try {
-      await ensureAccueilCard(companyId, { name: company.name || companyId, city: profile.site || null, siteId: profile.siteId || null });
+      if (!readOnly) await ensureAccueilCard(companyId, { name: company.name || companyId, city: profile.site || null, siteId: profile.siteId || null });
       const [cardSnap, priv] = await Promise.all([getDoc(doc(db, "accueil", companyId)), getAccueilPrivate(companyId)]);
       const card = cardSnap.data() || {};
       logo = isSafeLogo(card.logo) ? card.logo : "";
@@ -315,6 +329,10 @@ export function initAccueilFiche(getContext) {
       renderLogo();
       renderDetails();
       renderPeople();
+      if (readOnly) {
+        setReadOnly(true);
+        showMessage("Aperçu : vous voyez ce que voit le client. Il ajoute, modifie ou supprime sa case ici ; rien ne s'enregistre en aperçu.", false);
+      }
     } catch (err) {
       console.error(err);
       showMessage("Impossible de charger l'accueil visiteurs.", true);
