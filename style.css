@@ -2611,3 +2611,8 @@ body.fond-sombre .sites-hero { box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
 @media (max-width: 899px) {
   #step-hiptown-outils .outil-card[data-brand]::before { opacity: 0.4; }
 }
+
+/* Mes services › Commander à déjeuner : logo de chaque partenaire */
+.service-card-desc .dejeuner-lien { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; max-width: 360px; margin: 0 auto; text-align: left; color: var(--navy); font-weight: 600; text-decoration: none; }
+.dejeuner-lien:hover { text-decoration: underline; }
+.dejeuner-logo { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; object-fit: contain; background: #fff; box-shadow: 0 1px 4px rgba(30,24,71,0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
