@@ -2412,7 +2412,7 @@ body.fond-sombre #step-hiptown-outils .outils-category-title { color: #fff !impo
   width: 48px; height: 48px; border-radius: 50%; background: var(--white);
   display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: auto;
 }
-#step-hiptown-outils .outil-logo img { width: 28px; height: 28px; object-fit: contain; }
+#step-hiptown-outils .outil-logo img { width: 30px; height: 30px; object-fit: contain; border-radius: 8px; }
 #step-hiptown-outils .outil-name { margin-top: 12px; font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.2; }
 #step-hiptown-outils .outil-desc { font-size: 12.5px; color: rgba(30,24,71,0.7); line-height: 1.3; }
 .outils-vide { margin: 24px 4px; font-size: 15px; color: var(--text-soft); }
