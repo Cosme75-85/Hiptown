@@ -9,7 +9,7 @@ import { signUp, logIn, logOut, resetPassword, watchAuthState, updateMyProfile, 
 import { attachPasswordRules, passwordProblem } from "./password-rules.js";
 import { initProfilePage, isSafePhoto, initialsOf, displayNameOf, fullNameOf } from "./profile.js";
 import { initSettingsPage, applyUserSettings } from "./parametres.js";
-import { initAccueilFiche, ensureAccueilCard, listAccueilCards, isSafeLogo, resizeLogo } from "./accueil-fiche.js";
+import { initAccueilFiche, ensureAccueilCard, listAccueilCards, isSafeLogo, resizeLogo, isAccueilCardShown } from "./accueil-fiche.js";
 import { renderAccueilPanel } from "./accueil-gestion.js";
 import {
   listPendingUsers, listAllUsers, approveUser, rejectUser,
@@ -389,15 +389,57 @@ const profilePage = initProfilePage({
   }
 });
 const accueilFiche = initAccueilFiche(() => ({ profile: session.profile, space: session.space, company: session.company }));
+function openProfile() {
+  if (!session) return null;
+  profilePage.open(isReadOnlyPreview() ? PREVIEW_READONLY_MESSAGE : undefined);
+  // Fiche de l'accueil visiteurs : pas en aperçu (elle s'enregistre au fil des modifications)
+  const fiche = document.getElementById("accueil-fiche");
+  if (isReadOnlyPreview()) { if (fiche) fiche.hidden = true; return null; }
+  return accueilFiche.open();
+}
 ["company-badge", "profile-link"].forEach(id => {
-  document.getElementById(id)?.addEventListener("click", () => {
-    if (!session) return;
-    profilePage.open(isReadOnlyPreview() ? PREVIEW_READONLY_MESSAGE : undefined);
-    // Fiche de l'accueil visiteurs : pas en aperçu (elle s'enregistre au fil des modifications)
-    const fiche = document.getElementById("accueil-fiche");
-    if (isReadOnlyPreview()) { if (fiche) fiche.hidden = true; }
-    else accueilFiche.open();
-  });
+  document.getElementById(id)?.addEventListener("click", openProfile);
+});
+
+// ── Bandeau « Accueil visiteurs » du tableau de bord (clients) ──
+// Ajouter ou modifier la case de son entreprise sans passer par Mon profil : le bandeau ouvre
+// directement le bloc « Accueil visiteurs » de Mon profil.
+const accueilBanner = document.getElementById("accueil-banner");
+function renderAccueilBanner(shown) {
+  if (!accueilBanner) return;
+  document.getElementById("accueil-banner-title").textContent = shown
+    ? "Mon entreprise à l'accueil" : "Ajouter mon entreprise à l'accueil";
+  document.getElementById("accueil-banner-sub").textContent = shown
+    ? "Logo, contacts, numéros et code d'accès de votre case."
+    : "Vos visiteurs vous préviennent ou vous appellent depuis la page d'accueil Hiptown.";
+  document.getElementById("accueil-banner-go").textContent = shown ? "Modifier" : "Ajouter";
+  accueilBanner.hidden = false;
+}
+async function refreshAccueilBanner() {
+  if (!accueilBanner) return;
+  accueilBanner.hidden = true;
+  if (!session || session.space !== "coworking" || !session.company || isReadOnlyPreview()) return;
+  try {
+    renderAccueilBanner(await isAccueilCardShown(session.company.id));
+  } catch (err) {
+    console.error("Bandeau de l'accueil visiteurs", err);
+  }
+}
+accueilBanner?.addEventListener("click", async () => {
+  const opening = openProfile();
+  const fiche = document.getElementById("accueil-fiche");
+  if (!opening || !fiche) return;
+  await opening;
+  // Pas encore affichée : « Ajouter » coche directement la case pour montrer les réglages
+  const visible = document.getElementById("accueil-visible");
+  if (visible && !visible.checked) {
+    visible.checked = true;
+    visible.dispatchEvent(new Event("change"));
+  }
+  fiche.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.addEventListener("hiptown-accueil-card", e => {
+  if (session && session.space === "coworking" && session.company) renderAccueilBanner(e.detail.shown);
 });
 
 // ── Page « Paramètres » (fond du portail et couleur des cases, mémorisés sur le profil) ──
@@ -435,6 +477,7 @@ function routeToDashboard(client, space) {
     contact: { firstName: profile.firstName || "", lastName: profile.lastName || "", company: companyNameOf(session), email: profile.email || "" }
   } }));
   if (space === "hiptown") applySiteAccess();
+  refreshAccueilBanner();
   if (notifBellWrap) {
     const isAdmin = space === "hiptown";
     notifBellWrap.hidden = !isAdmin;

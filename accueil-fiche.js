@@ -79,6 +79,12 @@ export async function listAccueilCards(city) {
     .sort((a, b) => (a.name || "").localeCompare(b.name || "", "fr", { sensitivity: "base" }));
 }
 
+/** La case de l'entreprise est-elle affichée sur la page d'accueil ? */
+export async function isAccueilCardShown(id) {
+  const snap = await getDoc(doc(db, "accueil", id));
+  return snap.exists() && snap.data().visible === true;
+}
+
 /** Partie privée d'une case : adresse de l'entreprise ("" si aucune), celles des personnes, code d'accès. */
 export async function getAccueilPrivate(id) {
   const snap = await getDoc(doc(db, "accueilEmails", id));
@@ -381,6 +387,7 @@ export function initAccueilFiche(getContext) {
       phoneInput.value = phone;
       people = filled.map((p, i) => ({ ...p, id: cardPeople[i].id }));
       renderPeople();
+      document.dispatchEvent(new CustomEvent("hiptown-accueil-card", { detail: { shown: visibleInput.checked } }));
       showMessage(visibleInput.checked ? "Accueil visiteurs enregistré ✓" : "Enregistré ✓ Votre entreprise n'apparaît pas à l'accueil.", false);
     } catch (err) {
       console.error(err);
@@ -403,6 +410,7 @@ export function initAccueilFiche(getContext) {
         logo: "", visible: false, locked: false, general: false, generalPhone: false, people: [], updatedAt: serverTimestamp()
       }, { merge: true });
       await open();
+      document.dispatchEvent(new CustomEvent("hiptown-accueil-card", { detail: { shown: false } }));
       showMessage("Case supprimée ✓ Votre entreprise n'apparaît plus à l'accueil.", false);
     } catch (err) {
       console.error(err);
