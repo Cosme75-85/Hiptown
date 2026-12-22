@@ -105,6 +105,8 @@
 
   // Tuiles réservées au personnel Hiptown (jamais affichées à un client, même ajoutées à la main)
   const STAFF_ONLY_TILES = ["gestion"];
+  // Anciennes cases de réservation, en double avec « Salle de réunion » chez les clients
+  const RESA_DUPLICATES = ["resasalle", "resacowork", "mesresa"];
 
   // Titre d'une tuile, pour la page Gestion > Statistiques (statistiques.js)
   window.tileTitle = function (id) { return TILE_DEFS[id] ? TILE_DEFS[id].title : ""; };
@@ -400,6 +402,11 @@
       tileIds.push(id);
     });
     tileIds = tileIds.filter(function(id) { return !hidden.includes(id); });
+    // Clients : une seule case pour réserver. « Salle de réunion » (réserver + prochaine réunion,
+    // crédits, mes réservations) remplace les anciennes cases de réservation ajoutées en plus.
+    if (space !== "hiptown" && tileIds.includes("salles")) {
+      tileIds = tileIds.filter(function(id) { return !RESA_DUPLICATES.includes(id); });
+    }
 
     const order   = getSavedOrder(clientId, tileIds);
     const sorted  = order.filter(function(id) { return tileIds.includes(id); });
