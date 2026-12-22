@@ -206,6 +206,7 @@ export function initAccueilFiche(getContext) {
   const personAddBtn = $("accueil-person-add");
   const message = $("accueil-message");
   const saveBtn = $("accueil-save");
+  const deleteBtn = $("accueil-delete");
   emailInput.maxLength = MAX_EMAIL_LENGTH;
 
   let logo = "";
@@ -386,6 +387,28 @@ export function initAccueilFiche(getContext) {
       showMessage("Enregistrement impossible. Réessayez.", true);
     } finally {
       saveBtn.disabled = false;
+    }
+  });
+
+  // Supprimer la case : l'entreprise disparaît de l'accueil et tout ce qu'elle avait mis est effacé.
+  // La case elle-même reste, vide et masquée (les règles ne laissent un salarié changer que la case
+  // de son entreprise, et la recréeraient à sa prochaine connexion).
+  deleteBtn?.addEventListener("click", async () => {
+    if (!companyId) return;
+    if (!confirm("Supprimer la case de votre entreprise de l'accueil visiteurs ? Son logo, ses contacts, ses numéros et son code seront effacés.")) return;
+    deleteBtn.disabled = true;
+    try {
+      await deleteDoc(doc(db, "accueilEmails", companyId));
+      await setDoc(doc(db, "accueil", companyId), {
+        logo: "", visible: false, locked: false, general: false, generalPhone: false, people: [], updatedAt: serverTimestamp()
+      }, { merge: true });
+      await open();
+      showMessage("Case supprimée ✓ Votre entreprise n'apparaît plus à l'accueil.", false);
+    } catch (err) {
+      console.error(err);
+      showMessage("Suppression impossible. Réessayez.", true);
+    } finally {
+      deleteBtn.disabled = false;
     }
   });
 
