@@ -2503,3 +2503,100 @@ body.fond-sombre .sites-hero { box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
   .sites-hero.has-img { padding-right: 200px; }
   .sites-hero-img { top: 50%; right: 40px; width: 100px; transform: translateY(-50%) rotate(4deg); }
 }
+
+/* ── Outils Hiptown : chaque case aux couleurs de son outil (couleur, texture, formes du logo) ── */
+#step-hiptown-outils .outil-card[data-brand] { overflow: hidden; isolation: isolate; --t: #fff; --a: #fff; }
+#step-hiptown-outils .outil-card[data-brand] > * { position: relative; z-index: 1; }
+#step-hiptown-outils .outil-card[data-brand]::before { content: ""; position: absolute; pointer-events: none; z-index: 0; }
+#step-hiptown-outils .outil-card[data-brand]::after { z-index: 1; color: var(--a); }
+#step-hiptown-outils .outil-card[data-brand] .outil-name { color: var(--t); }
+#step-hiptown-outils .outil-card[data-brand] .outil-desc { color: var(--t); opacity: 0.8; }
+#step-hiptown-outils .outil-card[data-brand] .outil-logo { box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+
+/* Yooz : bleu nuit à points, lueur rose, feuilles empilées */
+#step-hiptown-outils .outil-card[data-brand="yooz"] {
+  background:
+    radial-gradient(circle at 100% 100%, rgba(227,25,91,0.55), transparent 60%),
+    radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1.2px) 0 0 / 9px 9px,
+    #15304a !important;
+}
+#step-hiptown-outils .outil-card[data-brand="yooz"]::before {
+  width: 46px; height: 58px; right: 18px; bottom: 16px; border-radius: 4px;
+  background: #e3195b; transform: rotate(-4deg);
+  box-shadow: 9px -7px 0 #0a6cf5, -9px 6px 0 #14c3a2; opacity: 0.9;
+}
+/* Marcel (Hiptown) : citron, H en filigrane */
+#step-hiptown-outils .outil-card[data-brand="marcel"] { background: #f9b20e !important; --t: #1e1847; --a: #1e1847; }
+#step-hiptown-outils .outil-card[data-brand="marcel"]::before {
+  content: "H"; right: -6px; bottom: -34px; font: italic 900 120px/1 Georgia, serif; color: rgba(30,24,71,0.14);
+}
+/* Leanpay : noir, cartes empilées au trait */
+#step-hiptown-outils .outil-card[data-brand="leanpay"] {
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 12px), #111 !important;
+}
+#step-hiptown-outils .outil-card[data-brand="leanpay"]::before {
+  width: 40px; height: 52px; right: 22px; bottom: 16px; border: 3px solid rgba(255,255,255,0.35); border-radius: 6px;
+  transform: skewX(-12deg); box-shadow: 10px -8px 0 -3px #111, 10px -8px 0 0 rgba(255,255,255,0.2);
+}
+/* NoCrm : corail, barres verticales du logo */
+#step-hiptown-outils .outil-card[data-brand="nocrm"] { background: #f2564f !important; }
+#step-hiptown-outils .outil-card[data-brand="nocrm"]::before {
+  right: 14px; bottom: 0; width: 70px; height: 70px;
+  background:
+    linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)) 0 0 / 8px 100% no-repeat,
+    linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)) 20px 22px / 8px 100% no-repeat,
+    linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)) 40px 38px / 8px 100% no-repeat,
+    linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)) 60px 50px / 8px 100% no-repeat;
+}
+/* Google Sheets : vert, quadrillage de tableur */
+#step-hiptown-outils .outil-card[data-brand="sheets"] {
+  background:
+    linear-gradient(rgba(255,255,255,0.13) 1px, transparent 1px) 0 0 / 100% 18px,
+    linear-gradient(90deg, rgba(255,255,255,0.13) 1px, transparent 1px) 0 0 / 46px 100%,
+    #0f9d58 !important;
+}
+/* Kactus : violet profond, sourire citron du logo */
+#step-hiptown-outils .outil-card[data-brand="kactus"] { background: radial-gradient(circle at 90% 110%, #4a2a78, transparent 60%), #2a1446 !important; }
+#step-hiptown-outils .outil-card[data-brand="kactus"]::before {
+  width: 70px; height: 70px; right: 18px; bottom: 6px; border-radius: 50%;
+  border: 8px solid #ffd21f; border-top-color: transparent; border-left-color: transparent; transform: rotate(45deg); opacity: 0.85;
+}
+/* Ubiq : noir, grand « u » arrondi */
+#step-hiptown-outils .outil-card[data-brand="ubiq"] { background: linear-gradient(160deg, #222 0%, #0d0d0d 100%) !important; }
+#step-hiptown-outils .outil-card[data-brand="ubiq"]::before {
+  width: 54px; height: 64px; right: 18px; bottom: -14px; border: 12px solid rgba(255,255,255,0.16); border-top: 0; border-radius: 0 0 30px 30px;
+}
+/* Coworking café : bleu vif, anneau citron du « C » */
+#step-hiptown-outils .outil-card[data-brand="coworkingcafe"] { background: linear-gradient(150deg, #22a8ff, #0a84e0) !important; }
+#step-hiptown-outils .outil-card[data-brand="coworkingcafe"]::before {
+  width: 80px; height: 80px; right: -18px; bottom: -22px; border-radius: 50%;
+  border: 12px solid #ffc83a; border-right-color: transparent; transform: rotate(-20deg); opacity: 0.9;
+}
+/* Hub-grade : orange, cadre carré du logo */
+#step-hiptown-outils .outil-card[data-brand="hubgrade"] { background: #f59c1a !important; }
+#step-hiptown-outils .outil-card[data-brand="hubgrade"]::before {
+  width: 54px; height: 54px; right: 18px; bottom: 18px;
+  border: 4px solid rgba(255,255,255,0.55); border-top-color: transparent; border-right-color: transparent;
+  box-shadow: 10px -10px 0 -4px #f59c1a, 10px -10px 0 0 rgba(30,24,71,0.35);
+}
+/* Notion : papier blanc à lignes, texte noir */
+#step-hiptown-outils .outil-card[data-brand="notion"] {
+  background: repeating-linear-gradient(#fff 0 21px, #ecebe8 21px 22px) !important;
+  box-shadow: inset 0 0 0 2px #e3e2de; --t: #191919; --a: #191919;
+}
+#step-hiptown-outils .outil-card[data-brand="notion"]::before { content: "N"; right: 16px; bottom: -14px; font: 700 96px/1 Georgia, serif; color: rgba(0,0,0,0.07); }
+/* Nockee : vert, anneaux concentriques du logo */
+#step-hiptown-outils .outil-card[data-brand="nockee"] { background: #12b383 !important; }
+#step-hiptown-outils .outil-card[data-brand="nockee"]::before {
+  width: 40px; height: 40px; right: 10px; bottom: -6px; border-radius: 50%;
+  border: 8px solid rgba(255,255,255,0.3); box-shadow: 0 0 0 14px #12b383, 0 0 0 22px rgba(255,255,255,0.18);
+}
+/* Satawad (portail Nexity) : rouge, bulle arrondie */
+#step-hiptown-outils .outil-card[data-brand="satawad"] { background: #e30e2a !important; }
+#step-hiptown-outils .outil-card[data-brand="satawad"]::before {
+  width: 96px; height: 96px; right: -26px; bottom: -34px; border-radius: 42% 58% 50% 50%; background: rgba(255,255,255,0.14);
+}
+/* Téléphone : cases plus étroites, les formes s'effacent un peu derrière le texte */
+@media (max-width: 899px) {
+  #step-hiptown-outils .outil-card[data-brand]::before { opacity: 0.4; }
+}
