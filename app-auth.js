@@ -418,7 +418,8 @@ function renderAccueilBanner(shown) {
 async function refreshAccueilBanner() {
   if (!accueilBanner) return;
   accueilBanner.hidden = true;
-  if (!session || session.space !== "coworking" || !session.company || isReadOnlyPreview()) return;
+  // Aussi en aperçu d'un compte client (l'admin voit ce que voit le client ; le clic n'enregistre rien)
+  if (!session || session.space !== "coworking" || !session.company) return;
   try {
     renderAccueilBanner(await isAccueilCardShown(session.company.id));
   } catch (err) {
